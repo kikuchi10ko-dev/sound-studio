@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>SOUND STUDIO M0 試作 R1.2.1</title>
+<title>SOUND STUDIO M0 試作 R1.3</title>
 <meta name="claude:search" content="演劇・ゲーム用の音楽や音響を、音楽理論なしで作るブラウザ上の試作ソフト。リズムの格子入力、旋律の半自動生成、持続音とうなりの合成、素材の重ね合わせとWAV書き出しができる。ダークテーマの小さな音響制作ツール。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#101319"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -18,6 +18,8 @@ h1 small{color:var(--dm);font-weight:400;margin-left:8px}
 label{display:flex;align-items:center;gap:8px;color:var(--dm);font-size:13px}
 output,.v{color:var(--tx);min-width:2.6em;text-align:right;font-variant-numeric:tabular-nums}
 input[type=range]{accent-color:var(--ac);width:120px}
+#fxd{position:relative}#fxd summary{cursor:pointer;color:var(--dm);font-size:13px;padding:5px 4px}#fxd .fxb{position:absolute;right:0;top:100%;z-index:11;background:var(--bg);border:1px solid var(--ln);border-radius:4px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:230px}
+@media(max-width:640px){header{padding:6px 10px;gap:4px 10px}h1{font-size:15px}h1 small{display:none}.ctl{gap:4px 10px;margin-left:0;width:100%}input[type=range]{width:84px}button{padding:4px 9px}#fxd .fxb{left:0;right:auto}}
 button,select{font:inherit;font-size:13px;color:var(--tx);background:transparent;border:1px solid var(--ln);border-radius:3px;padding:5px 11px;cursor:pointer}
 button:hover{border-color:var(--dm)}
 button.on{border-color:var(--ac);color:var(--ac)}
@@ -96,11 +98,11 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header>
-<h1>SOUND STUDIO<small>M0 試作 R1.2.1</small></h1><span id="svs" class="ub"></span>
+<h1>SOUND STUDIO<small>M0 試作 R1.3</small></h1><span id="svs" class="ub"></span>
 <div class="ctl">
 <label>テンポ <input id="bpm" type="range" min="50" max="160" value="90"><output id="bpmv">90</output></label>
 <label title="試聴用の出力音量です。曲ごとの設定には含まれません">音量 <input id="vol" type="range" min="0" max="100" value="40"><output id="volv"></output></label>
-<label>明るさ <input id="fl" type="range" min="1500" max="16000" step="100" value="12000"></label><label>残響 <input id="fr" type="range" min="0" max="60" value="15"></label><button id="stopall">全停止</button><button id="mute">緊急ミュート</button>
+<details id="fxd"><summary>音の調整</summary><div class="fxb"><label>明るさ <input id="fl" type="range" min="1500" max="16000" step="100" value="12000"></label><label>残響 <input id="fr" type="range" min="0" max="60" value="15"></label></div></details><button id="stopall">全停止</button><button id="mute">緊急ミュート</button>
 </div></header>
 <div id="envw" role="alert" hidden></div>
 <nav id="tabs"><button data-t="r" class="on">リズム</button><button data-t="m">旋律</button><button data-t="d">音響</button><button data-t="a">構成</button></nav>
@@ -147,6 +149,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 <div class="bar" id="trc"></div>
 <div class="scr"><div id="tl"><div id="cls"></div><div id="ph"></div></div></div>
 <div class="bar"><label class="exp" hidden>ループ回数 <select id="xloop"><option>1</option><option>2</option><option>4</option></select></label><button class="exp" id="xw" hidden>WAV書き出し</button><button class="exp" id="xj" hidden>プロジェクトをJSON保存</button><button class="exp" id="xib" hidden>JSON読込</button><input type="file" id="xi" accept=".json,application/json" hidden><button id="xrb" hidden>直前の状態に戻す</button></div>
+<div class="bar"><label class="exp" hidden>素材だけ <select id="xms"><option value="cur">この曲の素材</option><option value="all">すべての素材</option></select></label><button class="exp" id="xm" hidden>素材だけ書き出し</button><button class="exp" id="xsh" hidden>共有</button></div>
 <div class="bar" id="iconf" hidden><span id="icmsg"></span><button id="icok">全体を置き換え</button><button id="icm1">素材だけ追加</button><button id="icm2">曲と素材を追加</button><button id="icno">やめる</button></div>
 <div class="bar"><label>素材の表示 <select id="mflt"><option value="cur">この曲の素材</option><option value="other">他の曲の素材</option><option value="all">すべての素材</option><option value="free">どの曲にも未使用</option></select></label><input id="msrch" type="search" placeholder="素材名で検索" aria-label="素材名で検索"></div>
 <div id="mats"></div>
@@ -312,10 +315,10 @@ const ok=v=>Number.isInteger(v)&&v>=0&&v<T.tracks;T.mu=(x.TL.mu||[]).filter(ok);
 if(x.TL.mv&&typeof x.TL.mv==='object')Object.keys(x.TL.mv).forEach(k=>{if(ids.has(+k))T.mv[k]=num(x.TL.mv[k],0,1.5,1)});
 let c=x.cfg;if(!c){leg=true;const f=Array.isArray(s.fx)?s.fx:[];c={bpm:s.bpm,HU:f[0],SW:f[1],FXL:f[2],FXR:f[3]}}
 S.push({id,name:String(x.name||'曲'+id).slice(0,40),TL:T,mats:Array.isArray(x.mats)?x.mats.filter(Number.isInteger):undefined,cfg:{bpm:num(c.bpm,50,160,90),HU:num(c.HU,0,100,0),SW:num(c.SW,0,100,0),FXL:num(c.FXL,1500,16000,12000),FXR:num(c.FXR,0,.6,.15)}})});
-if(!S.length)throw new Error('曲のデータが見つかりません');if(drop)notes.push('素材がない・範囲外の配置を'+drop+'件、除きました。');
+if(!S.length&&!(s.kind==='materials'&&M.length))throw new Error('曲のデータが見つかりません');if(drop)notes.push('素材がない・範囲外の配置を'+drop+'件、除きました。');
 if(leg)notes.push('旧データには曲ごとのテンポ・揺らぎ・スウィング・明るさ・残響が保存されていません。テンポは保存値(なければ90)、揺らぎ・スウィング・明るさ・残響は旧データの共通の値(なければ既定値)を全曲に使いました。');
 const cl=S.flatMap(x=>x.TL.clips.map(c=>c.id));
-return{MAT:M,SONGS:S,CUR:S.some(x=>x.id===s.CUR)?s.CUR:S[0].id,uid:Math.max(+s.uid||0,mx),suid:Math.max(+s.suid||0,...S.map(x=>x.id)),cuid:Math.max(+s.cuid||0,0,...cl),draft:s.draft&&typeof s.draft==='object'?s.draft:null,drafts:s.drafts&&typeof s.drafts==='object'?s.drafts:null,notes}}
+return{MAT:M,SONGS:S,matsOnly:!S.length,CUR:S.some(x=>x.id===s.CUR)?s.CUR:(S[0]||{id:0}).id,uid:Math.max(+s.uid||0,mx),suid:Math.max(+s.suid||0,...S.map(x=>x.id)),cuid:Math.max(+s.cuid||0,0,...cl),draft:s.draft&&typeof s.draft==='object'?s.draft:null,drafts:s.drafts&&typeof s.drafts==='object'?s.drafts:null,notes}}
 function adopt(n,withDraft){MAT=n.MAT;uid=n.uid;SONGS=n.SONGS;CUR=n.CUR;suid=n.suid;cuid=n.cuid;TL=cs().TL;CS=null;HS=[];HR=[];LR=null;TS=0;MGN.forEach(g=>{try{g.disconnect()}catch(e){}});MGN.clear();SEL=MAT[0]?.id??null;applyCfg(cs().cfg);fixMats();
 if(n.drafts)['r','m','d'].forEach(k=>{if(Array.isArray(n.drafts[k]))DRF[k]=n.drafts[k].filter(x=>x&&x.d).slice(0,5)});
 if(withDraft&&n.draft){const d=n.draft;try{if(Array.isArray(d.r))dSet('r',{p:d.r.slice(0,13),b:near(d.rb||1,[1,2,4])});if(d.me&&Array.isArray(d.me.n))dSet('m',d.me);if(d.dr&&typeof d.dr==='object')dSet('d',d.dr)}catch(e){}}
@@ -346,7 +349,7 @@ msg('追加しました(素材'+n.MAT.length+'件'+(withSongs?'、曲'+n.SONGS.l
 $('#icm1').onclick=()=>{const n=PENDN;PENDN=null;$('#iconf').hidden=true;if(n)mergeIn(n,false)};
 $('#icm2').onclick=()=>{const n=PENDN;PENDN=null;$('#iconf').hidden=true;if(n)mergeIn(n,true)};
 $('#icno').onclick=()=>{PENDN=null;$('#iconf').hidden=true};
-$('#icok').onclick=()=>{const n=PENDN;PENDN=null;$('#iconf').hidden=true;if(!n)return;stopAll();PREV=JSON.stringify(snapAll());let ok=true;try{localStorage.setItem('ss-m1-prev',PREV)}catch(e){ok=false}['r','m','d'].forEach(stash);adopt(n,true);persist();$('#xrb').hidden=false;msg('読み込みました。'+n.notes.join(' ')+(ok?'':'(読込前の状態は、この画面を閉じるまでのみ退避できました。)'))};
+$('#icok').onclick=()=>{const n=PENDN;if(n&&n.matsOnly){msg('素材だけのファイルです。全体の置き換えはできません。「素材だけ追加」を押してください。');return}PENDN=null;$('#iconf').hidden=true;if(!n)return;stopAll();PREV=JSON.stringify(snapAll());let ok=true;try{localStorage.setItem('ss-m1-prev',PREV)}catch(e){ok=false}['r','m','d'].forEach(stash);adopt(n,true);persist();$('#xrb').hidden=false;msg('読み込みました。'+n.notes.join(' ')+(ok?'':'(読込前の状態は、この画面を閉じるまでのみ退避できました。)'))};
 $('#xrb').onclick=()=>{if(!PREV)return;try{stopAll();adopt(normState(JSON.parse(PREV)),true);persist();msg('読込前の状態に戻しました。')}catch(e){msg('戻せませんでした。')}};
 addEventListener('pagehide',()=>persist());
 function mg(m){let g=MGN.get(m.id);if(!g){g=C.createGain();g.gain.value=m.vol*(TL.mv?.[m.id]??1);g.connect(MG);MGN.set(m.id,g)}return g}
@@ -482,6 +485,10 @@ const r=await oc.startRendering(),n=+$('#xloop').value,ch=[0,1].map(i=>{const sr
 const lp=limitPk(ch);return{u:wav({length:N*n,sampleRate:sr,getChannelData:i=>ch[i]}),pk:lp.pk,g:lp.g}}
 const fail=e=>msg(e&&e.code==='declined'?'保存をやめました。':'保存できませんでした。');
 $('#xw').onclick=async()=>{if(!TL.clips.length)return msg('構成にまだ何も置かれていません。');msg('書き出し中…');try{const r=await render();await(DL?dlBlob('sound-studio-mix.zip',zip('sound-studio-mix.wav',r.u)):dlBlob('sound-studio-mix.wav',new Blob([r.u],{type:'audio/wav'})));msg('保存しました。'+(DL?'ZIPを展開するとWAVが入っています。':'')+'末尾の余韻は頭に重ねてあります。'+(r.g<1?'ピークが大きかったため、全体を約'+Math.round(-20*Math.log10(r.g))+' dB下げて書き出しました。':''))}catch(e){fail(e)}};
+function matPack(sc){const sg=cs(),ids=sc==='all'?MAT.map(m=>m.id):((sg&&sg.mats)||[]),ms=MAT.filter(m=>ids.includes(m.id)).map(m=>{const c=JSON.parse(JSON.stringify(m));delete c.hist;return c});return{fmt:'sound-studio-m0',v:2,kind:'materials',saved:new Date().toISOString(),materials:ms,songs:[],CUR:0,uid,suid,cuid,draft:null,drafts:{}}}
+function matFile(){const sc=$('#xms').value,pk=matPack(sc);if(!pk.materials.length){msg('書き出す素材がありません。');return null}const sg=cs(),nm=sc==='all'?'all':'song'+(sg?sg.id:0),dt=new Date().toISOString().slice(0,10);return{name:'sound-studio-materials-'+nm+'-'+dt+'.json',text:JSON.stringify(pk,null,1),n:pk.materials.length}}
+$('#xm').onclick=async()=>{try{const f=matFile();if(!f)return;await dlBlob(f.name,f.text,'application/json');msg('素材'+f.n+'件を書き出しました。読み込むと、いまの曲に素材だけ追加されます。')}catch(e){fail(e)}};
+$('#xsh').onclick=async()=>{try{const f=matFile();if(!f)return;const file=new File([f.text],f.name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'SOUND STUDIO 素材'});msg('素材'+f.n+'件を共有しました。')}else{await dlBlob(f.name,f.text,'application/json');msg('この端末では共有画面を開けないため、ファイルとして保存しました。')}}catch(e){if(e&&e.name==='AbortError')msg('共有をやめました。');else fail(e)}};
 $('#xj').onclick=async()=>{try{await dlBlob('sound-studio-project.json',JSON.stringify(snapAll(),null,1),'application/json');msg('保存しました。全曲・素材・曲ごとの設定・下書きが入っています。')}catch(e){fail(e)}};
 $$('.exp').forEach(b=>b.hidden=false);
 (async()=>{try{DL=await window.claude?.use('downloads')}catch(e){}})();
