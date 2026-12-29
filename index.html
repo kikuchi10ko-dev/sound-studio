@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>SOUND STUDIO M0 試作 R1.6</title>
+<title>SOUND STUDIO M0 試作 R1.6.1</title>
 <meta name="claude:search" content="演劇・ゲーム用の音楽や音響を、音楽理論なしで作るブラウザ上の試作ソフト。リズムの格子入力、旋律の半自動生成、持続音とうなりの合成、素材の重ね合わせとWAV書き出しができる。ダークテーマの小さな音響制作ツール。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#101319"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -99,7 +99,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header>
-<h1>SOUND STUDIO<small>M0 試作 R1.6</small></h1><span id="svs" class="ub"></span>
+<h1>SOUND STUDIO<small>M0 試作 R1.6.1</small></h1><span id="svs" class="ub"></span>
 <div class="ctl">
 <label>テンポ <input id="bpm" type="range" min="50" max="160" value="90"><output id="bpmv">90</output></label>
 <label title="試聴用の出力音量です。曲ごとの設定には含まれません">音量 <input id="vol" type="range" min="0" max="100" value="40"><output id="volv"></output></label>
@@ -239,10 +239,10 @@ if(w==='c16'){const e=Math.max(len,.15),g=c.createGain();g.gain.setValueAtTime(0
 const d=Math.max(len*1.4,1.1),lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;lp.connect(o);[[1,.22,d],[2,.11,d*.7],[3,.06,d*.5],[4,.03,d*.35]].forEach(([m,a,dd])=>{const x=c.createOscillator(),h=env(c,lp,t,.004,dd,a);x.frequency.value=f*m;x.connect(h);x.start(t);x.stop(t+dd+.05)})}
 function note(c,o,t,f,len,wave,sus){
 if(NW.includes(wave))return note2(c,o,t,f,len,wave);
-if(sus&&wave!=='organ'){const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.03);g.gain.setValueAtTime(.2,t+len);g.gain.linearRampToValueAtTime(0,t+len+.12+RLS);g.connect(o);const s=c.createOscillator();s.type=wave==='pulse'?'square':wave==='mallet'?'sine':wave;s.frequency.value=f;if(wave==='pulse'){const l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=1400;s.connect(l);l.connect(g)}else s.connect(g);s.start(t);s.stop(t+len+.15+RLS);return}
+if(sus&&wave!=='organ'){const g=c.createGain(),K=wave==='sine'?1.41:wave==='triangle'?1.78:1;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2*K,t+.03);g.gain.setValueAtTime(.2*K,t+len);g.gain.linearRampToValueAtTime(0,t+len+.12+RLS);g.connect(o);const s=c.createOscillator();s.type=wave==='pulse'?'square':wave==='mallet'?'sine':wave;s.frequency.value=f;if(wave==='pulse'){const l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=1400;s.connect(l);l.connect(g)}else s.connect(g);s.start(t);s.stop(t+len+.15+RLS);return}
 if(wave==='organ'){const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.04);g.gain.setValueAtTime(.2,t+len);g.gain.linearRampToValueAtTime(0,t+len+.15+RLS);g.connect(o);[[1,1],[2,.5],[3,.3],[4,.15]].forEach(([m,a])=>{const x=c.createOscillator(),h=c.createGain();x.frequency.value=f*m;h.gain.value=a;x.connect(h);h.connect(g);x.start(t);x.stop(t+len+.2+RLS)});return}
 if(wave==='mallet'){const g1=env(c,o,t,.003,Math.min(len*1.2,.9),.25),g2=env(c,o,t,.002,.12,.1),a=c.createOscillator(),b=c.createOscillator();a.frequency.value=f;b.frequency.value=f*3.9;a.connect(g1);b.connect(g2);[a,b].forEach(x=>{x.start(t);x.stop(t+1)});return}
-const g=env(c,o,t,.012,len*RM,.22),s=c.createOscillator();s.type=wave==='pulse'?'square':wave;s.frequency.value=f;if(wave==='pulse'){const l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=1400;s.connect(l);l.connect(g)}else s.connect(g);s.start(t);s.stop(t+len*RM+.05)}
+const g=env(c,o,t,.012,len*RM,.22*(wave==='sine'?1.41:wave==='triangle'?1.78:1)),s=c.createOscillator();s.type=wave==='pulse'?'square':wave;s.frequency.value=f;if(wave==='pulse'){const l=c.createBiquadFilter();l.type='lowpass';l.frequency.value=1400;s.connect(l);l.connect(g)}else s.connect(g);s.start(t);s.stop(t+len*RM+.05)}
 function drone(c,o,p,nb,at=c.currentTime){
 const out=c.createGain(),am=c.createGain(),mx=c.createGain(),lp=c.createBiquadFilter(),g3=c.createGain(),ng=c.createGain(),lg=c.createGain(),lfo=c.createOscillator(),ns=c.createBufferSource();
 const o1=c.createOscillator(),o2=c.createOscillator(),o3=c.createOscillator(),oc=[o1,o2,o3,lfo];
