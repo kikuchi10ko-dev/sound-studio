@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>SOUND STUDIO M0 試作 R2.0</title>
+<title>SOUND STUDIO M0 試作 R2.1</title>
 <meta name="claude:search" content="演劇・ゲーム用の音楽や音響を、音楽理論なしで作るブラウザ上の試作ソフト。リズムの格子入力、旋律の半自動生成、持続音とうなりの合成、素材の重ね合わせとWAV書き出しができる。ダークテーマの小さな音響制作ツール。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#101319"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -99,7 +99,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header>
-<h1>SOUND STUDIO<small>M0 試作 R2.0</small></h1><span id="svs" class="ub"></span>
+<h1>SOUND STUDIO<small>M0 試作 R2.1</small></h1><span id="svs" class="ub"></span>
 <div class="ctl">
 <label>テンポ <input id="bpm" type="range" min="50" max="160" value="90"><output id="bpmv">90</output></label>
 <label title="試聴用の出力音量です。曲ごとの設定には含まれません">音量 <input id="vol" type="range" min="0" max="100" value="40"><output id="volv"></output></label>
@@ -116,7 +116,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 <section id="p-r">
 <p class="h">格子をタップして音を置きます。タップするたびに、通常→強→弱→なし の順に変わります。鳴らしたまま変えられます。</p>
 <div class="scr"><div class="g" id="gr"></div></div>
-<div class="bar"><button id="pr">試聴</button><label>小節数 <select id="rbars"><option>1</option><option>2</option><option>4</option></select></label><span id="rpg"></span><button id="rpre">例</button><label>揺らぎ <input id="hu" type="range" min="0" max="100" value="0"></label><label>スウィング <input id="sw" type="range" min="0" max="100" value="0"></label><button id="rundo">戻す</button><button id="rredo">やり直す</button><button id="rrot">ずらす</button><button id="rrnd">ランダム</button><button id="rclr">全消去</button><button id="rsv">素材として保存</button><button id="rov" hidden></button><button id="rox" hidden>上書きを取り消す</button><select id="rdrf" aria-label="退避した下書きを戻す"></select></div>
+<div class="bar"><button id="pr">試聴</button><label>小節数 <select id="rbars"><option>1</option><option>2</option><option>4</option></select></label><span id="rpg"></span><button id="rpre">例</button><label>揺らぎ <input id="hu" type="range" min="0" max="100" value="0"></label><label>スウィング <input id="sw" type="range" min="0" max="100" value="0"></label><button id="rundo">戻す</button><button id="rredo">やり直す</button><button id="rrot">ずらす</button><button id="rrnd">ランダム</button><button id="rclb">この小節を消す</button><button id="rclr">全消去</button><button id="rsv">素材として保存</button><button id="rov" hidden></button><button id="rox" hidden>上書きを取り消す</button><select id="rdrf" aria-label="退避した下書きを戻す"></select></div>
 </section>
 <section id="p-m" hidden>
 <p class="h">同じ列に複数の音を置くと和音になります。置いた音は固定され、「生成」で変わりません。もう一度タップすると固定解除、さらにタップで消えます。小節の枠で編集する小節を選び、変形はその小節に働きます。「この小節をコピー」で覚えた小節は、別の小節を選んで「貼り付け」で何度でも使えます。音程を変えたいときは、貼り付けたあとに「移調↑↓」を使います。半音は、入力を♯・♭に切り替えてタップします。</p>
@@ -130,7 +130,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 <label>小節数 <select id="mbars"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
 <label>音数 <input type="range" data-m="dens" min="10" max="100" value="55"></label>
 </div>
-<div class="bar"><button id="pm">試聴</button><button id="mundo">戻す</button><button id="mredo">やり直す</button><button id="mgen">生成</button><button id="mclr">全消去</button><button id="msv">素材として保存</button><button id="mov" hidden></button><button id="mox" hidden>上書きを取り消す</button><select id="mdrf" aria-label="退避した下書きを戻す"></select></div>
+<div class="bar"><button id="pm">試聴</button><button id="mundo">戻す</button><button id="mredo">やり直す</button><button id="mgen">生成</button><button id="mclb">この小節を消す</button><button id="mclr">全消去</button><button id="msv">素材として保存</button><button id="mov" hidden></button><button id="mox" hidden>上書きを取り消す</button><select id="mdrf" aria-label="退避した下書きを戻す"></select></div>
 <div class="bar" id="mstrip"></div>
 <div class="bar"><span class="ub">コピー:</span><button id="mcp">この小節をコピー</button><span class="ub" id="mcl">コピーした小節はありません</span></div>
 <div class="bar"><button id="mps0">貼り付け</button><span class="ub" id="mpt"></span></div>
@@ -270,6 +270,7 @@ $('#pr').onclick=e=>prev('pr','r',R,e.target,.9);
 $('#rrot').onclick=()=>{hs('r');const L=SPB*RB;R.forEach(r=>{const a=r.slice(0,L);a.unshift(a.pop());r.splice(0,L,...a)});drawR()};
 $('#rrnd').onclick=()=>{hs('r');R.forEach((r,ri)=>{for(let i=0;i<SPB*RB;i++)r[i]=Math.random()<[.2,.2,.3,.1,.06,.04,.08,.06,.15,.08,.08,.05,.04][ri]?1:0});drawR()};
 $('#rclr').onclick=()=>{hs('r');R.forEach(r=>r.fill(0));drawR()};
+$('#rclb').onclick=()=>{hs('r');R.forEach(r=>r.fill(0,RP*SPB,RP*SPB+SPB));drawR();msg((RP+1)+'小節目を消しました。他の小節はそのままです。')};
 $('#hu').oninput=e=>{HU=+e.target.value;persist()};$('#sw').oninput=e=>{SW=+e.target.value;persist()};
 $('#fl').oninput=e=>{FXL=+e.target.value;if(FX)FX.lp.frequency.setTargetAtTime(FXL,C.currentTime,.03);persist()};$('#fr').oninput=e=>{FXR=e.target.value/100;if(FX)FX.w.gain.setTargetAtTime(FXR,C.currentTime,.03);persist()};
 $('#rbars').onchange=e=>{RB=+e.target.value;RP=Math.min(RP,RB-1);drawR()};
@@ -286,6 +287,7 @@ function drawM(){let h='';for(let d=7;d>=0;d--){h+=`<i class="lb">${d==7?'高':d
 $('#gm').onclick=e=>{const t=e.target;if(t.dataset.d==null)return;if(mvd){mvd=false;return}hs('m');const i=+t.dataset.x,d=+t.dataset.d,a=ME.n[i],k=ME.lock[i],am=e.shiftKey?1:e.altKey?-1:AM;if(am){if(a.includes(d)){if(ME.ac[i][d]===am)delete ME.ac[i][d];else ME.ac[i][d]=am}else{a.push(d);k.push(d);ME.ac[i][d]=am}init();note(C,MG,C.currentTime,hz(d,ME,ME.ac[i][d]||0),LEN[ME.len]*sd(),ME.wave);drawM();return}if(a.includes(d)){if(k.includes(d))ME.lock[i]=k.filter(x=>x!==d);else{ME.n[i]=a.filter(x=>x!==d);delete ME.ln[i][d];delete ME.ac[i][d]}}else{a.push(d);k.push(d);init();note(C,MG,C.currentTime,hz(d,ME),LEN[ME.len]*sd(),ME.wave)}drawM()};
 $$('[data-m]').forEach(el=>el.oninput=()=>{ME[el.dataset.m]=isNaN(el.value)?el.value:+el.value;sv()});
 $('#mgen').onclick=()=>{hs('m');let p=ME.lock.find(x=>x.length)?.[0]??2;for(let i=0;i<SPB*ME.bars;i++){ME.n[i]=ME.n[i].filter(d=>ME.lock[i].includes(d));for(const k in ME.ln[i])if(!ME.n[i].includes(+k))delete ME.ln[i][k];for(const k in ME.ac[i])if(!ME.n[i].includes(+k))delete ME.ac[i][k];if(ME.lock[i].length){p=ME.lock[i][ME.lock[i].length-1];continue}if(Math.random()*100<ME.dens){p=Math.max(0,Math.min(7,p+[-2,-1,-1,0,1,1,2][Math.random()*7|0]));ME.n[i]=[p]}}drawM()};
+$('#mclb').onclick=()=>{hs('m');for(let x=MP*SPB;x<MP*SPB+SPB;x++){ME.n[x]=[];ME.lock[x]=[];ME.ln[x]={};ME.ac[x]={}}drawM();msg((MP+1)+'小節目を消しました。他の小節はそのままです。')};
 $('#mclr').onclick=()=>{hs('m');ME.ln=ME.ln.map(()=>({}));ME.ac=ME.ac.map(()=>({}));ME.n=ME.n.map(()=>[]);ME.lock=ME.lock.map(()=>[]);drawM()};
 let TGT='b',PEND=null,AM=0,CT='r',GD=null,mvd=false,LR=null,TS=0,RGd=null;
 const HX={r:{s:[],u:[]},m:{s:[],u:[]}};
