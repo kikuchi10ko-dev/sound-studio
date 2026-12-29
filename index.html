@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>SOUND STUDIO M0 試作 R1.5.1</title>
+<title>SOUND STUDIO M0 試作 R1.6</title>
 <meta name="claude:search" content="演劇・ゲーム用の音楽や音響を、音楽理論なしで作るブラウザ上の試作ソフト。リズムの格子入力、旋律の半自動生成、持続音とうなりの合成、素材の重ね合わせとWAV書き出しができる。ダークテーマの小さな音響制作ツール。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#101319"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -99,7 +99,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header>
-<h1>SOUND STUDIO<small>M0 試作 R1.5.1</small></h1><span id="svs" class="ub"></span>
+<h1>SOUND STUDIO<small>M0 試作 R1.6</small></h1><span id="svs" class="ub"></span>
 <div class="ctl">
 <label>テンポ <input id="bpm" type="range" min="50" max="160" value="90"><output id="bpmv">90</output></label>
 <label title="試聴用の出力音量です。曲ごとの設定には含まれません">音量 <input id="vol" type="range" min="0" max="100" value="40"><output id="volv"></output></label>
@@ -119,7 +119,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 <div class="bar"><button id="pr">試聴</button><label>小節数 <select id="rbars"><option>1</option><option>2</option><option>4</option></select></label><span id="rpg"></span><button id="rpre">例</button><label>揺らぎ <input id="hu" type="range" min="0" max="100" value="0"></label><label>スウィング <input id="sw" type="range" min="0" max="100" value="0"></label><button id="rundo">戻す</button><button id="rredo">やり直す</button><button id="rrot">ずらす</button><button id="rrnd">ランダム</button><button id="rclr">全消去</button><button id="rsv">素材として保存</button><button id="rov" hidden></button><button id="rox" hidden>上書きを取り消す</button><select id="rdrf" aria-label="退避した下書きを戻す"></select></div>
 </section>
 <section id="p-m" hidden>
-<p class="h">同じ列に複数の音を置くと和音になります。置いた音は固定され、「生成」で変わりません。もう一度タップすると固定解除、さらにタップで消えます。小節の枠で編集する小節を選び、反復と変形はその小節に働きます。半音は、入力を♯・♭に切り替えてタップします。</p>
+<p class="h">同じ列に複数の音を置くと和音になります。置いた音は固定され、「生成」で変わりません。もう一度タップすると固定解除、さらにタップで消えます。小節の枠で編集する小節を選び、反復と変形はその小節に働きます。「この小節をコピー」で覚えた小節は、別の小節を選んで「貼り付け」(通常・上昇・下降)で何度でも使えます。半音は、入力を♯・♭に切り替えてタップします。</p>
 <div class="bar"><span class="ub">入力:</span><span id="amode"><button class="on" data-am="0">通常</button><button data-am="1">♯</button><button data-am="-1">♭</button></span><span class="ub">♯・♭で音をタップすると半音。Shift+クリックで♯、Alt+クリックで♭</span></div>
 <div class="scr"><div class="g" id="gm"></div></div>
 <div class="bar">
@@ -133,6 +133,8 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 <div class="bar"><button id="pm">試聴</button><button id="mundo">戻す</button><button id="mredo">やり直す</button><button id="mgen">生成</button><button id="mclr">全消去</button><button id="msv">素材として保存</button><button id="mov" hidden></button><button id="mox" hidden>上書きを取り消す</button><select id="mdrf" aria-label="退避した下書きを戻す"></select></div>
 <div class="bar" id="mstrip"></div>
 <div class="bar"><span class="ub">反復:</span><button id="mrp0">通常反復</button><button id="mrp1">上昇反復</button><button id="mrp2">下降反復</button></div>
+<div class="bar"><span class="ub">コピー:</span><button id="mcp">この小節をコピー</button><span class="ub" id="mcl">コピーした小節はありません</span></div>
+<div class="bar"><span class="ub">貼り付け:</span><button id="mps0">通常</button><button id="mps1">上昇</button><button id="mps2">下降</button><span class="ub" id="mpt"></span></div>
 <div class="bar" id="mconf" hidden><span id="mcmsg"></span><button id="mcok">上書き</button><button id="mcno">やめる</button></div>
 <div class="bar"><span class="ub">変形:</span><button id="mup">移調↑</button><button id="mdn">移調↓</button><button id="mflip">反転</button><button id="mrev">逆行</button><span class="ub">対象:</span><span id="mtg"><button class="on" data-t="b">この小節</button><button data-t="a">全体</button></span></div>
 <div class="bar"><span class="ub">補助:</span><button id="mfrh">リズムから旋律</button><button id="mbass">低音を作る</button><button id="msub">副旋律を作る</button></div>
@@ -471,7 +473,7 @@ const fit=b=>{const mn=Math.min(...b.map(o=>o.d)),mx=Math.max(...b.map(o=>o.d)),
 function ask(t,fn){$('#mconf').hidden=true;PEND=null;if(!t){fn();return}PEND=fn;$('#mcmsg').textContent=t;$('#mconf').hidden=false}
 $('#mcok').onclick=()=>{const f=PEND;PEND=null;$('#mconf').hidden=true;if(f)f()};
 $('#mcno').onclick=()=>{PEND=null;$('#mconf').hidden=true};
-function rStrip(){const e=$('#mstrip');let h='';for(let b=0;b<ME.bars;b++){let v='<svg viewBox="0 0 64 28" width="64" height="28" aria-hidden="true">';for(let i=0;i<16;i++){const x=b*16+i;ME.n[x].forEach(d=>{const L=ME.ln[x][d]||1;v+='<rect x="'+i*4+'" y="'+(24-d*3)+'" width="'+Math.max(2,Math.min(L,16-i)*4-1)+'" height="3" rx="1"/>'})}h+='<button class="sb'+(b===MP?' on':'')+'" data-b="'+b+'"><i>'+(b+1)+'</i>'+v+'</svg></button>'}e.innerHTML=h+'<span class="ub">'+(MP+1)+'小節目を編集中(全'+ME.bars+'小節)</span>'}
+function rStrip(){const e=$('#mstrip');let h='';for(let b=0;b<ME.bars;b++){let v='<svg viewBox="0 0 64 28" width="64" height="28" aria-hidden="true">';for(let i=0;i<16;i++){const x=b*16+i;ME.n[x].forEach(d=>{const L=ME.ln[x][d]||1;v+='<rect x="'+i*4+'" y="'+(24-d*3)+'" width="'+Math.max(2,Math.min(L,16-i)*4-1)+'" height="3" rx="1"/>'})}h+='<button class="sb'+(b===MP?' on':'')+'" data-b="'+b+'"><i>'+(b+1)+'</i>'+v+'</svg></button>'}e.innerHTML=h+'<span class="ub">'+(MP+1)+'小節目を編集中(全'+ME.bars+'小節)</span>';if(typeof rClip==='function')rClip()}
 $('#mstrip').onclick=e=>{const b=e.target.closest('.sb');if(!b)return;$('#mconf').hidden=true;PEND=null;MP=+b.dataset.b;drawM()};
 function rTg(){$$('#mtg button').forEach(b=>b.classList.toggle('on',b.dataset.t===TGT))}
 $('#mtg').onclick=e=>{const v=e.target.dataset.t;if(v==null)return;TGT=v;rTg()};
@@ -486,6 +488,12 @@ if(dk){a=a.map(o=>({...o,d:o.d+dk}));if(a.some(o=>o.d<0||o.d>7))return msg('音�
 const go=()=>{hs('m');if(dst>=ME.bars){ME.bars=dst+1;$('#mbars').value=ME.bars}setBar(dst,a);MP=dst;drawM()};
 ask(dst<ME.bars&&bar(dst).length?(dst+1)+'小節目に音があります。上書きしますか?':'',go)}
 $('#mrp0').onclick=()=>rp(0);$('#mrp1').onclick=()=>rp(1);$('#mrp2').onclick=()=>rp(-1);
+var CLIP=null;
+function rClip(){const has=!!CLIP;$('#mcl').textContent=has?'コピー中: '+CLIP.from+'小節目('+CLIP.a.length+'音)':'コピーした小節はありません';['#mps0','#mps1','#mps2'].forEach(i=>$(i).disabled=!has);$('#mpt').textContent=has?'貼り付け先: '+(MP+1)+'小節目':''}
+$('#mcp').onclick=()=>{$('#mconf').hidden=true;PEND=null;const a=bar(MP);if(!a.length)return msg('この小節に音がありません。');CLIP={a:cp(a),from:MP+1};rClip();msg((MP+1)+'小節目をコピーしました。貼り付けたい小節を選んで、形式を押してください。')};
+function ps(dk){$('#mconf').hidden=true;PEND=null;if(!CLIP)return msg('先に「この小節をコピー」を押してください。');let a=cp(CLIP.a);if(dk){a=a.map(o=>({...o,d:o.d+dk}));if(a.some(o=>o.d<0||o.d>7))return msg('音域の外に出るため、できません。')}
+const dst=MP,go=()=>{hs('m');setBar(dst,a);drawM();msg(CLIP.from+'小節目を'+(dst+1)+'小節目に貼り付けました。')};ask(bar(dst).length?(dst+1)+'小節目に音があります。上書きしますか?':'',go)}
+$('#mps0').onclick=()=>ps(0);$('#mps1').onclick=()=>ps(1);$('#mps2').onclick=()=>ps(-1);
 $('#mfrh').onclick=()=>ask(nts().length?'いまの旋律を、リズムから作る旋律に置き換えますか?':'',()=>{const T=16*RB,xs=new Set();[0,3,4,9,10,7].forEach(r=>{for(let x=0;x<T;x++)if(R[r][x])xs.add(x)});if(xs.size<3)R.forEach(r=>{for(let x=0;x<T;x++)if(r[x])xs.add(x)});const o=[...xs].sort((a,b)=>a-b);if(o.length<2)return msg('リズムに打点が足りません。リズムタブで打点を置いてください。');hs('m');ME.bars=RB;$('#mbars').value=RB;MP=0;let p=[0,2,4][Math.random()*3|0]+1;setN(o.map((x,i)=>{p=Math.max(1,Math.min(6,p+[-2,-1,-1,0,1,1,2][Math.random()*7|0]));if(i===o.length-1)p=[0,2,4][Math.random()*3|0];const g=Math.min(16,(i<o.length-1?o[i+1]:T)-x);return{x,d:p,L:g>=4?g:0}}));msg('リズムの打点に音程を当てました。一音ずつ編集できます。')});
 function putMat(name,p){const m={id:++uid,k:'m',name,p:cp(p),vol:.8,bars:p.bars,from:CUR};MAT.push(m);SEL=m.id;persist();rMat();msg('「'+name+'」を素材として保存しました。構成タブで置けます。')}
 $('#mbass').onclick=()=>{const T=ME.bars,iv=SC[ME.sc][1];let f5=iv.indexOf(7);if(f5<0)f5=Math.min(4,iv.length-1);const n=Array.from({length:64},()=>[]),ln=Array.from({length:64},()=>({}));for(let b=0;b<T;b++){n[b*16]=[0];ln[b*16][0]=8;n[b*16+8]=[f5];ln[b*16+8][f5]=8}putMat('低音(自動)',{n,lock:n.map(()=>[]),ln,sc:ME.sc,root:ME.root-12,wave:'sub',len:1,bars:T})};
