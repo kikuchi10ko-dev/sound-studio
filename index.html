@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>SOUND STUDIO M0 試作 R2.1</title>
+<title>SOUND STUDIO M0 試作 R2.2</title>
 <meta name="claude:search" content="演劇・ゲーム用の音楽や音響を、音楽理論なしで作るブラウザ上の試作ソフト。リズムの格子入力、旋律の半自動生成、持続音とうなりの合成、素材の重ね合わせとWAV書き出しができる。ダークテーマの小さな音響制作ツール。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#101319"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -99,7 +99,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header>
-<h1>SOUND STUDIO<small>M0 試作 R2.1</small></h1><span id="svs" class="ub"></span>
+<h1>SOUND STUDIO<small>M0 試作 R2.2</small></h1><span id="svs" class="ub"></span>
 <div class="ctl">
 <label>テンポ <input id="bpm" type="range" min="50" max="160" value="90"><output id="bpmv">90</output></label>
 <label title="試聴用の出力音量です。曲ごとの設定には含まれません">音量 <input id="vol" type="range" min="0" max="100" value="40"><output id="volv"></output></label>
@@ -111,16 +111,13 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 <div class="bar" id="oconf" hidden><span id="ocmsg"></span><button id="ocok">上書き</button><button id="ocnew">別の素材として保存</button><button id="ocno">やめる</button></div>
 <details id="accw"><summary id="accs">一緒に鳴らす素材(0)</summary>
 <div class="bar"><button id="accgo">伴奏を鳴らす</button><button id="accclr">選択を解除</button><label class="ac"><input type="checkbox" id="accall">他の曲の素材も表示</label></div>
-<p class="h">選んだ素材は、編集中の「試聴」と同時に鳴ります。「伴奏を鳴らす」を押すと、編集タブを移っても、「編集へ」を押しても、止まりません。</p>
 <div id="accl"></div></details>
 <section id="p-r">
-<p class="h">格子をタップして音を置きます。タップするたびに、通常→強→弱→なし の順に変わります。鳴らしたまま変えられます。</p>
 <div class="scr"><div class="g" id="gr"></div></div>
 <div class="bar"><button id="pr">試聴</button><label>小節数 <select id="rbars"><option>1</option><option>2</option><option>4</option></select></label><span id="rpg"></span><button id="rpre">例</button><label>揺らぎ <input id="hu" type="range" min="0" max="100" value="0"></label><label>スウィング <input id="sw" type="range" min="0" max="100" value="0"></label><button id="rundo">戻す</button><button id="rredo">やり直す</button><button id="rrot">ずらす</button><button id="rrnd">ランダム</button><button id="rclb">この小節を消す</button><button id="rclr">全消去</button><button id="rsv">素材として保存</button><button id="rov" hidden></button><button id="rox" hidden>上書きを取り消す</button><select id="rdrf" aria-label="退避した下書きを戻す"></select></div>
 </section>
 <section id="p-m" hidden>
-<p class="h">同じ列に複数の音を置くと和音になります。置いた音は固定され、「生成」で変わりません。もう一度タップすると固定解除、さらにタップで消えます。小節の枠で編集する小節を選び、変形はその小節に働きます。「この小節をコピー」で覚えた小節は、別の小節を選んで「貼り付け」で何度でも使えます。音程を変えたいときは、貼り付けたあとに「移調↑↓」を使います。半音は、入力を♯・♭に切り替えてタップします。</p>
-<div class="bar"><span class="ub">入力:</span><span id="amode"><button class="on" data-am="0">通常</button><button data-am="1">♯</button><button data-am="-1">♭</button></span><span class="ub">♯・♭で音をタップすると半音。Shift+クリックで♯、Alt+クリックで♭</span></div>
+<div class="bar"><span class="ub">入力:</span><span id="amode"><button class="on" data-am="0">通常</button><button data-am="1">♯</button><button data-am="-1">♭</button></span></div>
 <div class="scr"><div class="g" id="gm"></div></div>
 <div class="bar">
 <label>音階 <select data-m="sc"><option value="0">五音</option><option value="1">短音階</option><option value="2">ドリア</option><option value="3">全音音階</option><option value="4">長音階</option><option value="5">リディアン</option><option value="6">ミクソリディアン</option><option value="7">陽旋法</option><option value="8">陰旋法</option></select></label>
@@ -139,12 +136,10 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 <div class="bar"><span class="ub">補助:</span><button id="mfrh">リズムから旋律</button><button id="mbass">低音を作る</button><button id="msub">副旋律を作る</button></div>
 </section>
 <section id="p-d" hidden>
-<p class="h">鳴らしながらつまみを動かすと、うなりや響きが変わります。周波数は低め、音量は小さめから始めてください。「倍音の変化」は響きがゆっくり明るく暗くなり(オルガン・三角波・矩形波で効きます)、「音程の揺れ」は音程がわずかにさまよいます。「立ち上がり」「消え方」を長くすると、音がゆっくり現れ、ゆっくり消えます。</p>
 <div id="sls"></div>
 <div class="bar"><label>波形 <select id="dw"><option value="sine">サイン波</option><option value="triangle">三角波</option><option value="square">矩形波</option><option value="organ">オルガン</option></select></label><button id="pd">試聴</button><button id="dsv">素材として保存</button><button id="dov" hidden></button><button id="dox" hidden>上書きを取り消す</button><select id="ddrf" aria-label="退避した下書きを戻す"></select></div>
 </section>
 <section id="p-a" hidden>
-<p class="h">素材を選び、時間軸の空きマスをタップして置きます。左右の端をドラッグで伸縮するとその分ループし、本体をドラッグで移動できます。上下のトラックは重なって鳴ります。小節番号の帯をタップすると再生の開始位置、ドラッグするとループ範囲になります(書き出しも範囲が対象)。</p>
 <div class="bar"><label>曲 <select id="song"></select></label><label>拍子 <select id="ts"><option value="16">4/4</option><option value="12">3/4</option></select></label><span class="ub" id="tsh"></span><input id="sname" type="text" aria-label="曲名"><button id="snew">新しい曲</button><button id="sdup">曲を複製</button><button id="sdel">曲を削除</button></div>
 <div class="bar" id="sconf" hidden><span id="scmsg"></span><label><input type="checkbox" id="scdel"> 他で使われていない素材も一緒に削除</label><button id="scok">削除する</button><button id="scno">やめる</button></div>
 <div class="bar"><button id="aplay">全体再生</button><label>小節 <select id="tbars"><option>4</option><option selected>8</option><option>16</option><option>32</option></select></label><label>トラック <select id="ttr"><option>2</option><option selected>4</option><option>6</option></select></label><button id="cdup">選択を複製</button><button id="cdel">選択を削除</button><button id="undo">元に戻す</button><button id="redo">やり直す</button></div>
