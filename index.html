@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>SOUND STUDIO M0 試作 R2.4</title>
+<title>SOUND STUDIO M0 試作 R2.5</title>
 <meta name="claude:search" content="演劇・ゲーム用の音楽や音響を、音楽理論なしで作るブラウザ上の試作ソフト。リズムの格子入力、旋律の半自動生成、持続音とうなりの合成、素材の重ね合わせとWAV書き出しができる。ダークテーマの小さな音響制作ツール。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#101319"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -50,6 +50,7 @@ p.h{color:var(--dm);font-size:13px;margin:0 0 12px}
 .mr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--ln)}
 .mr label{color:var(--tx);min-width:9em}
 #st{color:var(--dm);font-size:13px;min-height:1.6em;margin-top:10px}
+#tst{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:88vw;background:#222c3a;border:1px solid var(--ac);color:var(--tx);padding:10px 14px;border-radius:6px;font-size:14px;line-height:1.5;z-index:99;pointer-events:none;opacity:0;transition:opacity .2s}#tst.on{opacity:1}
 .empty{color:var(--dm);padding:14px 0}
 #tl{position:relative;background-image:linear-gradient(90deg,var(--ln) 1px,transparent 1px),linear-gradient(0deg,var(--ln) 1px,transparent 1px);background-size:56px 100%,100% 44px;background-position:0 0,0 22px;border:1px solid var(--ln);border-top-color:var(--ln);margin-bottom:6px}
 .rl{position:absolute;top:2px;font-size:11px;color:var(--dm);font-style:normal;padding-left:4px;pointer-events:none}
@@ -99,7 +100,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header>
-<h1>SOUND STUDIO<small>M0 試作 R2.4</small></h1><span id="svs" class="ub"></span>
+<h1>SOUND STUDIO<small>M0 試作 R2.5</small></h1><span id="svs" class="ub"></span>
 <div class="ctl">
 <label>テンポ <input id="bpm" type="range" min="50" max="160" value="90"><output id="bpmv">90</output></label>
 <label title="試聴用の出力音量です。曲ごとの設定には含まれません">音量 <input id="vol" type="range" min="0" max="100" value="40"><output id="volv"></output></label>
@@ -152,6 +153,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 <div class="bar"><label>素材の表示 <select id="mflt"><option value="cur">この曲の素材</option><option value="other">他の曲の素材</option><option value="all">すべての素材</option><option value="free">どの曲にも未使用</option></select></label><input id="msrch" type="search" placeholder="素材名で検索" aria-label="素材名で検索"></div>
 <div id="mats"></div>
 </section>
+<div id="tst" aria-hidden="true"></div>
 <div id="st" role="status"></div>
 </main>
 <script>
@@ -261,7 +263,7 @@ function hl(i,st){$$('.c.now').forEach(e=>e.classList.remove('now'));if(i<0)retu
 (function raf(){if(C)while(q.length&&q[0][0]<=C.currentTime){const e=q.shift();hl(e[1],e[2]);tlHead(e[2])}requestAnimationFrame(raf)})();
 function prev(id,k,p,btn,v){if(LY.has(id)){rmL(id);btn.classList.remove('on');btn.textContent='試聴'}else{addL(id,k,p,v,FXS[k]);btn.classList.add('on');btn.textContent='停止'}syncAcc()}
 function stopPrev(){[['pr','#pr'],['pm','#pm'],['pd','#pd']].forEach(([id,b])=>{rmL(id);$(b).classList.remove('on');$(b).textContent='試聴'});const au=[...LY.keys()].filter(k=>k[0]==='a');if(au.length){au.forEach(rmL);rMat()}syncAcc()}
-const msg=t=>{$('#st').textContent=t};
+let tT;const msg=t=>{$('#st').textContent=t;const e=$('#tst');if(!e)return;e.textContent=t;e.classList.toggle('on',!!t);clearTimeout(tT);if(t)tT=setTimeout(()=>e.classList.remove('on'),t.length>40?6000:4000)};
 /* リズム */
 function pg(id,n,cur,set){const e=$(id);e.innerHTML=n>1?Array.from({length:n},(_,i)=>'<button'+(i===cur?' class="on"':'')+' data-p="'+i+'">'+(i+1)+'</button>').join(''):'';e.onclick=ev=>{if(ev.target.dataset.p!=null)set(+ev.target.dataset.p)}}
 function drawR(){$('#gr').innerHTML=R.map((r,ri)=>`<i class="lb">${['低音','クリック','ハット','スネア','タム','金属','オープンハット','リムショット','シェイカー','ウッドブロック','コンガ','ノイズバースト','ベル(金属)','ディープキック(808)','クラップ','グリッチ'][ri]}</i>`+r.slice(RP*SPB,RP*SPB+SPB).map((v,i)=>`<b class="c${v?' on':''}${v>1?' v'+v:''}${i%4?'':' q'}" data-s="${i}" data-x="${RP*SPB+i}" data-r="${ri}"></b>`).join('')).join('');pg('#rpg',RB,RP,p=>{RP=p;drawR()})}
@@ -533,7 +535,7 @@ $('#xw').onclick=async()=>{if(!TL.clips.length)return msg('構成にまだ何も
 function matPack(sc){const sg=cs(),ids=sc==='all'?MAT.map(m=>m.id):((sg&&sg.mats)||[]),ms=MAT.filter(m=>ids.includes(m.id)).map(m=>{const c=JSON.parse(JSON.stringify(m));delete c.hist;return c});return{fmt:'sound-studio-m0',v:(ms.some(x=>x.ts)?3:2),kind:'materials',saved:new Date().toISOString(),materials:ms,songs:[],CUR:0,uid,suid,cuid,draft:null,drafts:{}}}
 function matFile(){const sc=$('#xms').value,pk=matPack(sc);if(!pk.materials.length){msg('書き出す素材がありません。');return null}const sg=cs(),nm=sc==='all'?'all':'song'+(sg?sg.id:0),dt=new Date().toISOString().slice(0,10);return{name:'sound-studio-materials-'+nm+'-'+dt+'.json',text:JSON.stringify(pk,null,1),n:pk.materials.length}}
 $('#xm').onclick=async()=>{try{const f=matFile();if(!f)return;await dlBlob(f.name,f.text,'application/json');msg('素材'+f.n+'件を書き出しました。読み込むと、いまの曲に素材だけ追加されます。')}catch(e){fail(e)}};
-$('#xsh').onclick=async()=>{try{const f=matFile();if(!f)return;const file=new File([f.text],f.name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'SOUND STUDIO 素材'});msg('素材'+f.n+'件を共有しました。')}else{await dlBlob(f.name,f.text,'application/json');msg('この端末では共有画面を開けないため、ファイルとして保存しました。')}}catch(e){if(e&&e.name==='AbortError')msg('共有をやめました。');else fail(e)}};
+$('#xsh').onclick=async()=>{try{const f=matFile();if(!f)return;let file=new File([f.text],f.name,{type:'application/json'});if(!(navigator.canShare&&navigator.canShare({files:[file]}))){const f2=new File([f.text],f.name,{type:'text/plain'});if(navigator.canShare&&navigator.canShare({files:[f2]}))file=f2;else file=null}if(file){await navigator.share({files:[file],title:'SOUND STUDIO 素材'});msg('共有画面を閉じました。素材'+f.n+'件を渡しました。')}else{await dlBlob(f.name,f.text,'application/json');msg('この端末・この画面では共有メニューが使えないため、「ダウンロード」フォルダにファイル「'+f.name+'」として保存しました。')}}catch(e){if(e&&e.name==='AbortError')msg('共有をやめました。');else fail(e)}};
 $('#xj').onclick=async()=>{try{await dlBlob('sound-studio-project.json',JSON.stringify(snapAll(),null,1),'application/json');msg('保存しました。全曲・素材・曲ごとの設定・下書きが入っています。')}catch(e){fail(e)}};
 $$('.exp').forEach(b=>b.hidden=false);
 (async()=>{try{DL=await window.claude?.use('downloads')}catch(e){}})();
