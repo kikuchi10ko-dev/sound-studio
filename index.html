@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>SOUND STUDIO M0 試作 R2.3</title>
+<title>SOUND STUDIO M0 試作 R2.4</title>
 <meta name="claude:search" content="演劇・ゲーム用の音楽や音響を、音楽理論なしで作るブラウザ上の試作ソフト。リズムの格子入力、旋律の半自動生成、持続音とうなりの合成、素材の重ね合わせとWAV書き出しができる。ダークテーマの小さな音響制作ツール。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#101319"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -99,7 +99,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header>
-<h1>SOUND STUDIO<small>M0 試作 R2.3</small></h1><span id="svs" class="ub"></span>
+<h1>SOUND STUDIO<small>M0 試作 R2.4</small></h1><span id="svs" class="ub"></span>
 <div class="ctl">
 <label>テンポ <input id="bpm" type="range" min="50" max="160" value="90"><output id="bpmv">90</output></label>
 <label title="試聴用の出力音量です。曲ごとの設定には含まれません">音量 <input id="vol" type="range" min="0" max="100" value="40"><output id="volv"></output></label>
@@ -134,7 +134,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 <div class="bar"><button id="mps0">貼り付け</button><span class="ub" id="mpt"></span></div>
 <div class="bar" id="mconf" hidden><span id="mcmsg"></span><button id="mcok">上書き</button><button id="mcno">やめる</button></div>
 <div class="bar"><span class="ub">変形:</span><button id="mup">移調↑</button><button id="mdn">移調↓</button><button id="mflip">反転</button><button id="mrev">逆行</button><span class="ub">対象:</span><span id="mtg"><button class="on" data-t="b">この小節</button><button data-t="a">全体</button></span></div>
-<div class="bar"><span class="ub">補助:</span><button id="mfrh">リズムから旋律</button><button id="mbass">低音を作る</button><button id="msub">副旋律を作る</button></div>
+<div class="bar"><span class="ub">補助:</span><button id="mfrh">リズムから旋律</button></div>
 </section>
 <section id="p-d" hidden>
 <div id="sls"></div>
@@ -498,8 +498,6 @@ function ps(){$('#mconf').hidden=true;PEND=null;if(!CLIP)return msg('先に「�
 $('#mps0').onclick=()=>ps();
 $('#mfrh').onclick=()=>ask(nts().length?'いまの旋律を、リズムから作る旋律に置き換えますか?':'',()=>{const T=SPB*RB,xs=new Set();[0,3,4,9,10,7].forEach(r=>{for(let x=0;x<T;x++)if(R[r][x])xs.add(x)});if(xs.size<3)R.forEach(r=>{for(let x=0;x<T;x++)if(r[x])xs.add(x)});const o=[...xs].sort((a,b)=>a-b);if(o.length<2)return msg('リズムに打点が足りません。リズムタブで打点を置いてください。');hs('m');ME.bars=RB;$('#mbars').value=RB;MP=0;let p=[0,2,4][Math.random()*3|0]+1;setN(o.map((x,i)=>{p=Math.max(1,Math.min(6,p+[-2,-1,-1,0,1,1,2][Math.random()*7|0]));if(i===o.length-1)p=[0,2,4][Math.random()*3|0];const g=Math.min(SPB,(i<o.length-1?o[i+1]:T)-x);return{x,d:p,L:g>=4?g:0}}));msg('リズムの打点に音程を当てました。一音ずつ編集できます。')});
 function putMat(name,p){const m={id:++uid,k:'m',name,p:SB(p),vol:.8,bars:p.bars,from:CUR};MAT.push(m);SEL=m.id;persist();rMat();msg('「'+name+'」を素材として保存しました。構成タブで置けます。')}
-$('#mbass').onclick=()=>{const T=ME.bars,iv=SC[ME.sc][1];let f5=iv.indexOf(7);if(f5<0)f5=Math.min(4,iv.length-1);const n=Array.from({length:64},()=>[]),ln=Array.from({length:64},()=>({}));for(let b=0;b<T;b++){n[b*SPB]=[0];ln[b*SPB][0]=8;n[b*SPB+8]=[f5];ln[b*SPB+8][f5]=SPB-8}putMat('低音(自動)',{n,lock:n.map(()=>[]),ln,sc:ME.sc,root:ME.root-12,wave:'sub',len:1,bars:T,br:ME.br.slice()})};
-$('#msub').onclick=()=>{const iv=SC[ME.sc][1].length,a=nts().filter(o=>o.x%4===0&&(o.d>=2||o.d+iv-2<=7));if(!a.length)return msg('旋律に、拍の頭の音がありません。');const n=Array.from({length:64},()=>[]),ln=Array.from({length:64},()=>({}));a.forEach((o,i)=>{const d=o.d>=2?o.d-2:o.d+iv-2;n[o.x].push(d);const g=Math.min(SPB,(i<a.length-1?a[i+1].x:SPB*ME.bars)-o.x);if(g>=4)ln[o.x][d]=g});putMat('副旋律(3度下)',{n,lock:n.map(()=>[]),ln,sc:ME.sc,root:ME.root,wave:'pad',len:1,bars:ME.bars,br:ME.br.slice()})};
 /* 素材の上書き保存・一緒に鳴らす素材 */
 const EDT={r:null,m:null,d:null},OVN={r:'#rov',m:'#mov',d:'#dov'},OXN={r:'#rox',m:'#mox',d:'#dox'};
 function rOv(){['r','m','d'].forEach(k=>{const m=EDT[k]&&mat(EDT[k]);if(EDT[k]&&!m)EDT[k]=null;const b=$(OVN[k]),x=$(OXN[k]);b.hidden=!m;if(m)b.textContent='「'+m.name.slice(0,12)+'」に上書き';x.hidden=!(m&&m.hist&&m.hist.length)})}
