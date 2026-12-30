@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>SOUND STUDIO M0 試作 R2.6</title>
+<title>SOUND STUDIO M0 試作 R2.7</title>
 <meta name="claude:search" content="演劇・ゲーム用の音楽や音響を、音楽理論なしで作るブラウザ上の試作ソフト。リズムの格子入力、旋律の半自動生成、持続音とうなりの合成、素材の重ね合わせとWAV書き出しができる。ダークテーマの小さな音響制作ツール。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#101319"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -100,7 +100,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header>
-<h1>SOUND STUDIO<small>M0 試作 R2.6</small></h1><span id="svs" class="ub"></span>
+<h1>SOUND STUDIO<small>M0 試作 R2.7</small></h1><span id="svs" class="ub"></span>
 <div class="ctl">
 <label>テンポ <input id="bpm" type="range" min="50" max="160" value="90"><output id="bpmv">90</output></label>
 <label title="試聴用の出力音量です。曲ごとの設定には含まれません">音量 <input id="vol" type="range" min="0" max="100" value="40"><output id="volv"></output></label>
@@ -337,7 +337,7 @@ function rTs(){const e=$('#ts');e.value=SPB;const lk=MAT.some(x=>x.k!=='d'&&inLi
 $('#ts').onchange=e=>{setMeter(+e.target.value,true);cs().cfg=curCfg();persist();rTs();rMat();msg('この曲の拍子を'+(SPB===12?'3/4':'4/4')+'にしました。')};
 const getDraft=()=>({r:R,rb:RB,me:ME,dr:DR,...TSX()});
 function snapAll(){const c=cs();if(c)c.cfg=curCfg();return{fmt:'sound-studio-m0',v:(MAT.some(x=>x.ts)||SONGS.some(x=>x.cfg&&x.cfg.ts)?3:2),saved:new Date().toISOString(),materials:MAT,songs:SONGS,CUR,uid,suid,cuid,draft:getDraft(),drafts:DRF}}
-function svst(){const e=$('#svs');if(!e)return;e.textContent=SVOK?'自動保存 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'自動保存できていません';e.classList.toggle('bad',!SVOK)}
+function svst(){const e=$('#svs');if(!e)return;e.textContent=SVOK?'R2.7 自動保存 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'自動保存できていません';e.classList.toggle('bad',!SVOK)}
 function persist(){try{localStorage.setItem(SK,JSON.stringify(snapAll()));SVOK=true;svst()}catch(e){const was=SVOK;SVOK=false;svst();if(was)msg('自動保存に失敗しました。保存領域が使えない、またはいっぱいの可能性があります。「プロジェクトをJSON保存」で書き出してください。')}}
 function sv(){clearTimeout(dtm);dtm=setTimeout(persist,700)}
 function applyCfg(c,clear){c=c||curCfg();setMeter(c.ts===12?12:16,clear);$('#bpm').value=c.bpm;$('#bpmv').textContent=c.bpm;HU=c.HU;SW=c.SW;FXL=c.FXL;FXR=c.FXR;$('#hu').value=HU;$('#sw').value=SW;$('#fl').value=FXL;$('#fr').value=Math.round(FXR*100);if(FX&&C){FX.lp.frequency.setTargetAtTime(FXL,C.currentTime,.03);FX.w.gain.setTargetAtTime(FXR,C.currentTime,.03)}rTs()}
