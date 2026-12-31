@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>SOUND STUDIO M0 試作 R2.9</title>
+<title>SOUND STUDIO M0 試作 R2.10</title>
 <meta name="claude:search" content="演劇・ゲーム用の音楽や音響を、音楽理論なしで作るブラウザ上の試作ソフト。リズムの格子入力、旋律の半自動生成、持続音とうなりの合成、素材の重ね合わせとWAV書き出しができる。ダークテーマの小さな音響制作ツール。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#101319"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -37,7 +37,7 @@ p.h{color:var(--dm);font-size:13px;margin:0 0 12px}
 .bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:12px 0}
 .scr{overflow-x:auto}
 .g{display:grid;gap:2px;min-width:340px;grid-template-columns:3.6em repeat(var(--sp,16),minmax(18px,1fr));align-items:center}
-.lb{font-style:normal;font-size:11px;color:var(--dm)}
+.lb{font-style:normal;font-size:11px;color:var(--dm)}.lb.nmz{text-align:right;padding-right:6px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}.lb.nmz.rt{color:var(--ac)}.oc{display:inline-flex;align-items:center;gap:4px}.oc output{min-width:2.2em;text-align:center}
 .c{display:block;height:34px;background:var(--pn);border:1px solid var(--ln);border-radius:2px;cursor:pointer}
 #gm .c{height:22px}
 .c.q{margin-left:3px}
@@ -101,7 +101,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header>
-<h1>SOUND STUDIO<small>M0 試作 R2.9</small></h1><span id="svs" class="ub"></span>
+<h1>SOUND STUDIO<small>M0 試作 R2.10</small></h1><span id="svs" class="ub"></span>
 <div class="ctl">
 <label>テンポ <input id="bpm" type="range" min="50" max="160" value="90"><output id="bpmv">90</output></label>
 <label title="試聴用の出力音量です。曲ごとの設定には含まれません">音量 <input id="vol" type="range" min="0" max="100" value="40"><output id="volv"></output></label>
@@ -123,7 +123,8 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 <div class="scr"><div class="g" id="gm"></div></div>
 <div class="bar">
 <label>音階 <select data-m="sc"><option value="0">五音</option><option value="1">短音階</option><option value="2">ドリア</option><option value="3">全音音階</option><option value="4">長音階</option><option value="5">リディアン</option><option value="6">ミクソリディアン</option><option value="7">陽旋法</option><option value="8">陰旋法</option></select></label>
-<label>基音 <select data-m="root"><option value="0">C</option><option value="2">D</option><option value="4">E</option><option value="5">F</option><option value="7">G</option><option value="9">A</option><option value="11">B</option></select></label>
+<label>基音 <select id="mroot"><option value="0">C</option><option value="1">C♯(D♭)</option><option value="2">D</option><option value="3">D♯(E♭)</option><option value="4">E</option><option value="5">F</option><option value="6">F♯(G♭)</option><option value="7">G</option><option value="8">G♯(A♭)</option><option value="9">A</option><option value="10">A♯(B♭)</option><option value="11">B</option></select></label>
+<span class="oc"><span class="ub">オクターブ</span><button id="mocd" aria-label="オクターブを下げる">−</button><output id="moc">0</output><button id="mocu" aria-label="オクターブを上げる">＋</button><button id="moc0">0に戻す</button></span>
 <label>音色 <select data-m="wave"><option value="triangle">三角波</option><option value="sine">サイン波</option><option value="pulse">パルス</option><option value="organ">オルガン</option><option value="mallet">マレット</option><option value="pluck">撥弦(ギター・ハープ風)</option><option value="piano">ピアノ風</option><option value="bell">ベル</option><option value="pad">パッド</option><option value="sub">サブベース</option><option value="fbass">硬質シンセベース</option><option value="analog">アナログシンセ</option><option value="epiano">エレクトリックピアノ</option><option value="glass">ガラス・金属鍵盤</option><option value="pipe">パイプオルガン風</option><option value="c8">8bit風</option><option value="c16">16bit風</option><option value="glitch">グリッチ</option></select></label>
 <label>長さ <select data-m="len"><option value="0">短い</option><option value="1" selected>中</option><option value="2">長い</option></select></label>
 <label>小節数 <select id="mbars"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
@@ -131,7 +132,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 </div>
 <div class="bar"><button id="pm">試聴</button><button id="mundo">戻す</button><button id="mredo">やり直す</button><button id="mgen">生成</button><button id="mclb">この小節を消す</button><button id="mclr">全消去</button><button id="msv">素材として保存</button><button id="mov" hidden></button><button id="mox" hidden>上書きを取り消す</button><select id="mdrf" aria-label="退避した下書きを戻す"></select></div>
 <div class="bar" id="mstrip"></div>
-<div class="bar"><label>この小節の基音 <select id="mbr"><option value="">素材と同じ</option><option value="0">C</option><option value="2">D</option><option value="4">E</option><option value="5">F</option><option value="7">G</option><option value="9">A</option><option value="11">B</option></select></label></div>
+<div class="bar"><label>この小節の基音 <select id="mbr"><option value="">素材と同じ</option><option value="0">C</option><option value="1">C♯(D♭)</option><option value="2">D</option><option value="3">D♯(E♭)</option><option value="4">E</option><option value="5">F</option><option value="6">F♯(G♭)</option><option value="7">G</option><option value="8">G♯(A♭)</option><option value="9">A</option><option value="10">A♯(B♭)</option><option value="11">B</option></select></label></div>
 <div class="bar"><span class="ub">コピー:</span><button id="mcp">この小節をコピー</button><span class="ub" id="mcl">コピーした小節はありません</span></div>
 <div class="bar"><button id="mps0">貼り付け</button><span class="ub" id="mpt"></span></div>
 <div class="bar" id="mconf" hidden><span id="mcmsg"></span><button id="mcok">上書き</button><button id="mcno">やめる</button></div>
@@ -163,7 +164,7 @@ const SC=[['五音',[0,2,4,7,9]],['短音階',[0,2,3,5,7,8,10]],['ドリア',[0,
 const R=[[1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0],[0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0],[0,0,1,0,0,0,1,0,0,0,1,0,0,0,1,1]];
 while(R.length<16)R.push([]);R.forEach(r=>{while(r.length<64)r.push(0)});let RB=1,RP=0,MP=0,SPB=16;
 const ME={n:Array.from({length:64},()=>[]),lock:Array.from({length:64},()=>[]),ln:Array.from({length:64},()=>({})),ac:Array.from({length:64},()=>({})),bars:1,sc:0,root:0,wave:'triangle',len:1,dens:55,br:[null,null,null,null]};
-const BRL=[0,2,4,5,7,9,11],BRN={0:'C',2:'D',4:'E',5:'F',7:'G',9:'A',11:'B'},nbr=a=>{const r=[null,null,null,null];if(Array.isArray(a))for(let i=0;i<4;i++)if(BRL.includes(a[i]))r[i]=a[i];return r};
+const BRL=[0,1,2,3,4,5,6,7,8,9,10,11],PCN=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'],BRN=PCN,nbr=a=>{const r=[null,null,null,null];if(Array.isArray(a))for(let i=0;i<4;i++)if(BRL.includes(a[i]))r[i]=a[i];return r};
 const norm=p=>{p.br=nbr(p.br);p.n=(p.n||[]).map(x=>Array.isArray(x)?x:x==null?[]:[x]);p.lock=(p.lock||[]).map((x,i)=>Array.isArray(x)?x:x&&p.n[i]&&p.n[i].length?[...p.n[i]]:[]);while(p.n.length<64)p.n.push([]);while(p.lock.length<64)p.lock.push([]);p.bars=p.bars||1;p.ln=p.ln||[];while(p.ln.length<64)p.ln.push({});p.ac=p.ac||[];while(p.ac.length<64)p.ac.push({});return p};
 const DR={f:110,beat:.7,har:.3,noise:.1,cut:1200,lfo:.15,dep:.5,wave:'sine',tone:0,drift:0,atk:0,rel:0},DX={tone:0,drift:0,atk:0,rel:0};
 const SL=[['f','周波数 (Hz)',30,880,1],['beat','うなり (Hz)',0,8,.05],['har','倍音',0,1,.01],['noise','ノイズ',0,1,.01],['cut','こもり (Hz)',200,6000,10],['lfo','ゆらぎ速度 (Hz)',.02,2,.01],['dep','ゆらぎ深さ',0,1,.01],['tone','倍音の変化',0,1,.01],['drift','音程の揺れ',0,1,.01],['atk','立ち上がり (秒・0=従来)',0,8,.1],['rel','消え方 (秒・0=従来)',0,8,.1]];
@@ -286,15 +287,17 @@ const PRE=[['4つ打ち',['x...x...x...x...','','x.x.x.x.x.x.x.x.','....x.......
 let PI=0;$('#rpre').onclick=()=>{if(SPB!==16)return msg('パターン例は4/4専用です。3/4では「生成」を使ってください。');hs('r');const[n,rows]=PRE[PI++%PRE.length],L=SPB*RB;R.forEach((r,ri)=>{const q=rows[ri]||'';for(let i=0;i<L;i++)r[i]=q[i%16]==='x'?1:0});drawR();msg('パターン例「'+n+'」を読み込みました。')};
 /* 旋律 */
 const cov=(x,d)=>{for(let y=Math.max(0,x-15);y<x;y++)if(ME.n[y].includes(d)&&(ME.ln[y][d]||1)>x-y)return true;return false};
-function drawM(){let h='';for(let d=7;d>=0;d--){h+=`<i class="lb">${d==7?'高':d==0?'低':''}</i>`;for(let i=0;i<SPB;i++){const x=MP*SPB+i,on=ME.n[x].includes(d);h+=`<b class="c${on?' on':''}${on&&ME.lock[x].includes(d)?' lk':''}${!on&&cov(x,d)?' ct':''}${i%4?'':' q'}" data-s="${i}" data-x="${x}" data-d="${d}">${on&&ME.ac[x][d]?(ME.ac[x][d]>0?'♯':'♭'):''}</b>`}}$('#gm').innerHTML=h;rStrip()}
-$('#gm').onclick=e=>{const t=e.target;if(t.dataset.d==null)return;if(mvd){mvd=false;return}hs('m');const i=+t.dataset.x,d=+t.dataset.d,a=ME.n[i],k=ME.lock[i],am=e.shiftKey?1:e.altKey?-1:AM;if(am){if(a.includes(d)){if(ME.ac[i][d]===am)delete ME.ac[i][d];else ME.ac[i][d]=am}else{a.push(d);k.push(d);ME.ac[i][d]=am}init();note(C,MG,C.currentTime,hz(d,ME,ME.ac[i][d]||0,sh(ME,i)),LEN[ME.len]*sd(),ME.wave);drawM();return}if(a.includes(d)){if(k.includes(d))ME.lock[i]=k.filter(x=>x!==d);else{ME.n[i]=a.filter(x=>x!==d);delete ME.ln[i][d];delete ME.ac[i][d]}}else{a.push(d);k.push(d);init();note(C,MG,C.currentTime,hz(d,ME,0,sh(ME,i)),LEN[ME.len]*sd(),ME.wave)}drawM()};
+const rPc=r=>((r%12)+12)%12,rOc=r=>(r-rPc(r))/12,nmOf=(d,sh0)=>{const m=48+ME.root+mdg(ME,d)+sh0;return PCN[rPc(m)]+(Math.floor(m/12)-1)};
+function rRoot(){$('#mroot').value=rPc(ME.root);const o=rOc(ME.root);$('#moc').textContent=(o>0?'+':'')+o}
+function drawM(){rRoot();const sh0=sh(ME,MP*SPB),rp=rPc(ME.root+sh0);let h='';for(let d=7;d>=0;d--){h+=`<i class="lb nmz${rPc(ME.root+mdg(ME,d)+sh0)===rp?' rt':''}" data-n="${d}" title="タップで試聴">${nmOf(d,sh0)}</i>`;for(let i=0;i<SPB;i++){const x=MP*SPB+i,on=ME.n[x].includes(d);h+=`<b class="c${on?' on':''}${on&&ME.lock[x].includes(d)?' lk':''}${!on&&cov(x,d)?' ct':''}${i%4?'':' q'}" data-s="${i}" data-x="${x}" data-d="${d}">${on&&ME.ac[x][d]?(ME.ac[x][d]>0?'♯':'♭'):''}</b>`}}$('#gm').innerHTML=h;rStrip()}
+$('#gm').onclick=e=>{const t=e.target;if(t.dataset.n!=null){init();note(C,MG,C.currentTime,hz(+t.dataset.n,ME,0,sh(ME,MP*SPB)),LEN[ME.len]*sd(),ME.wave);return}if(t.dataset.d==null)return;if(mvd){mvd=false;return}hs('m');const i=+t.dataset.x,d=+t.dataset.d,a=ME.n[i],k=ME.lock[i],am=e.shiftKey?1:e.altKey?-1:AM;if(am){if(a.includes(d)){if(ME.ac[i][d]===am)delete ME.ac[i][d];else ME.ac[i][d]=am}else{a.push(d);k.push(d);ME.ac[i][d]=am}init();note(C,MG,C.currentTime,hz(d,ME,ME.ac[i][d]||0,sh(ME,i)),LEN[ME.len]*sd(),ME.wave);drawM();return}if(a.includes(d)){if(k.includes(d))ME.lock[i]=k.filter(x=>x!==d);else{ME.n[i]=a.filter(x=>x!==d);delete ME.ln[i][d];delete ME.ac[i][d]}}else{a.push(d);k.push(d);init();note(C,MG,C.currentTime,hz(d,ME,0,sh(ME,i)),LEN[ME.len]*sd(),ME.wave)}drawM()};
 $$('[data-m]').forEach(el=>el.oninput=()=>{ME[el.dataset.m]=isNaN(el.value)?el.value:+el.value;sv()});
 $('#mgen').onclick=()=>{hs('m');let p=ME.lock.find(x=>x.length)?.[0]??2;for(let i=0;i<SPB*ME.bars;i++){ME.n[i]=ME.n[i].filter(d=>ME.lock[i].includes(d));for(const k in ME.ln[i])if(!ME.n[i].includes(+k))delete ME.ln[i][k];for(const k in ME.ac[i])if(!ME.n[i].includes(+k))delete ME.ac[i][k];if(ME.lock[i].length){p=ME.lock[i][ME.lock[i].length-1];continue}if(Math.random()*100<ME.dens){p=Math.max(0,Math.min(7,p+[-2,-1,-1,0,1,1,2][Math.random()*7|0]));ME.n[i]=[p]}}drawM()};
 $('#mclb').onclick=()=>{hs('m');for(let x=MP*SPB;x<MP*SPB+SPB;x++){ME.n[x]=[];ME.lock[x]=[];ME.ln[x]={};ME.ac[x]={}}ME.br[MP]=null;drawM();msg((MP+1)+'小節目を消しました。他の小節はそのままです。')};
 $('#mclr').onclick=()=>{hs('m');ME.ln=ME.ln.map(()=>({}));ME.ac=ME.ac.map(()=>({}));ME.n=ME.n.map(()=>[]);ME.lock=ME.lock.map(()=>[]);ME.br=nbr();drawM()};
 let TGT='b',PEND=null,AM=0,CT='r',GD=null,mvd=false,LR=null,TS=0,RGd=null;
 const HX={r:{s:[],u:[]},m:{s:[],u:[]}};
-const gsn=k=>k==='r'?JSON.stringify(R):JSON.stringify({n:ME.n,lock:ME.lock,ln:ME.ln,ac:ME.ac,bars:ME.bars,br:ME.br});
+const gsn=k=>k==='r'?JSON.stringify(R):JSON.stringify({n:ME.n,lock:ME.lock,ln:ME.ln,ac:ME.ac,bars:ME.bars,br:ME.br,root:ME.root});
 function rsn(k,j){const o=JSON.parse(j);if(k==='r'){o.forEach((r,i)=>R[i].splice(0,r.length,...r));drawR()}else{Object.assign(ME,o);MP=Math.min(MP,ME.bars-1);$('#mbars').value=ME.bars;drawM()}}
 function hs(k){sv();const h=HX[k];h.s.push(gsn(k));if(h.s.length>60)h.s.shift();h.u=[]}
 function hu(k){const h=HX[k];if(!h.s.length)return;h.u.push(gsn(k));rsn(k,h.s.pop())}
@@ -337,8 +340,9 @@ function setMeter(n,clear){if(n===SPB)return;if(clear){stopPrev();stash('r');sta
 function rTs(){const e=$('#ts');e.value=SPB;const lk=MAT.some(x=>x.k!=='d'&&inList(x));e.disabled=lk;$('#tsh').textContent=lk?'(素材がある曲は拍子を変えられません)':''}
 $('#ts').onchange=e=>{setMeter(+e.target.value,true);cs().cfg=curCfg();persist();rTs();rMat();msg('この曲の拍子を'+(SPB===12?'3/4':'4/4')+'にしました。')};
 const getDraft=()=>({r:R,rb:RB,me:ME,dr:DR,...TSX()});
-function snapAll(){const c=cs();if(c)c.cfg=curCfg();return{fmt:'sound-studio-m0',v:(MAT.some(x=>x.ts)||SONGS.some(x=>x.cfg&&x.cfg.ts)?3:2),saved:new Date().toISOString(),materials:MAT,songs:SONGS,CUR,uid,suid,cuid,draft:getDraft(),drafts:DRF}}
-function svst(){const e=$('#svs');if(!e)return;e.textContent=SVOK?'R2.9 自動保存 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'自動保存できていません';e.classList.toggle('bad',!SVOK)}
+const V4=ms=>ms.some(x=>x.k==='m'&&x.p&&(x.p.root>11||(x.p.bs&&x.p.bs.some(v=>v))));
+function snapAll(){const c=cs();if(c)c.cfg=curCfg();return{fmt:'sound-studio-m0',v:(V4(MAT)?4:(MAT.some(x=>x.ts)||SONGS.some(x=>x.cfg&&x.cfg.ts)?3:2)),saved:new Date().toISOString(),materials:MAT,songs:SONGS,CUR,uid,suid,cuid,draft:getDraft(),drafts:DRF}}
+function svst(){const e=$('#svs');if(!e)return;e.textContent=SVOK?'R2.10 自動保存 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'自動保存できていません';e.classList.toggle('bad',!SVOK)}
 function persist(){try{localStorage.setItem(SK,JSON.stringify(snapAll()));SVOK=true;svst()}catch(e){const was=SVOK;SVOK=false;svst();if(was)msg('自動保存に失敗しました。保存領域が使えない、またはいっぱいの可能性があります。「プロジェクトをJSON保存」で書き出してください。')}}
 function sv(){clearTimeout(dtm);dtm=setTimeout(persist,700)}
 function applyCfg(c,clear){c=c||curCfg();setMeter(c.ts===12?12:16,clear);$('#bpm').value=c.bpm;$('#bpmv').textContent=c.bpm;HU=c.HU;SW=c.SW;FXL=c.FXL;FXR=c.FXR;$('#hu').value=HU;$('#sw').value=SW;$('#fl').value=FXL;$('#fr').value=Math.round(FXR*100);if(FX&&C){FX.lp.frequency.setTargetAtTime(FXL,C.currentTime,.03);FX.w.gain.setTargetAtTime(FXR,C.currentTime,.03)}rTs()}
@@ -346,10 +350,10 @@ function near(v,a){v=+v;return a.reduce((p,q)=>Math.abs(q-v)<Math.abs(p-v)?q:p)}
 const num=(v,lo,hi,df)=>{v=+v;return Number.isFinite(v)?Math.max(lo,Math.min(hi,v)):df};
 function nMat(m){try{if(!m||typeof m!=='object'||!['r','m','d'].includes(m.k)||!m.p||typeof m.p!=='object')return null;const o={...m};delete o.ts;if(m.k!=='d'&&m.ts===12)o.ts=12;o.name=String(m.name||KN[m.k]).slice(0,60);o.vol=num(m.vol,0,1.5,.8);o.bars=near(m.bars||1,[1,2,3,4]);
 if(m.k==='r'){if(!Array.isArray(m.p))return null;{const rows=m.p.slice(0,16);while(rows.length<16)rows.push([]);o.p=rows.map(r=>Array.from({length:64},(_,i)=>{const v=Array.isArray(r)?r[i]:0;return[0,1,2,3].includes(v)?v:0}))}}
-else if(m.k==='m'){const p=norm(cp(m.p));p.n=p.n.slice(0,64).map(a=>a.filter(d=>Number.isInteger(d)&&d>=0&&d<=7));p.lock=p.lock.slice(0,64).map(a=>Array.isArray(a)?a.filter(d=>Number.isInteger(d)):[]);p.ln=p.ln.slice(0,64).map((o,x)=>{const r={};if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).forEach(k=>{const v=Math.round(+o[k]);if(p.n[x].includes(+k)&&v>=2&&v<=(m.ts===12?12:16))r[k]=v});return r});p.ac=p.ac.slice(0,64).map((o,x)=>{const r={};if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).forEach(k=>{if(p.n[x].includes(+k)&&(o[k]===1||o[k]===-1))r[k]=o[k]});return r});p.sc=Number.isInteger(p.sc)&&SC[p.sc]?p.sc:0;p.root=num(p.root,-24,11,0);if(!KN2.includes(p.wave))p.wave='triangle';p.len=near(p.len||0,[0,1,2]);p.bars=near(p.bars||1,[1,2,3,4]);if(p.br.every(v=>v==null))delete p.br;o.p=p}
+else if(m.k==='m'){const p=norm(cp(m.p));p.n=p.n.slice(0,64).map(a=>a.filter(d=>Number.isInteger(d)&&d>=0&&d<=7));p.lock=p.lock.slice(0,64).map(a=>Array.isArray(a)?a.filter(d=>Number.isInteger(d)):[]);p.ln=p.ln.slice(0,64).map((o,x)=>{const r={};if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).forEach(k=>{const v=Math.round(+o[k]);if(p.n[x].includes(+k)&&v>=2&&v<=(m.ts===12?12:16))r[k]=v});return r});p.ac=p.ac.slice(0,64).map((o,x)=>{const r={};if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).forEach(k=>{if(p.n[x].includes(+k)&&(o[k]===1||o[k]===-1))r[k]=o[k]});return r});p.sc=Number.isInteger(p.sc)&&SC[p.sc]?p.sc:0;p.root=Math.round(num(p.root,-24,35,0));if(!KN2.includes(p.wave))p.wave='triangle';p.len=near(p.len||0,[0,1,2]);p.bars=near(p.bars||1,[1,2,3,4]);if(p.br.every(v=>v==null))delete p.br;o.p=p}
 else{const d={f:110,beat:.7,har:.3,noise:.1,cut:1200,lfo:.15,dep:.5,wave:'sine'},p=m.p;o.p={f:num(p.f,30,880,d.f),beat:num(p.beat,0,8,d.beat),har:num(p.har,0,1,d.har),noise:num(p.noise,0,1,d.noise),cut:num(p.cut,200,6000,d.cut),lfo:num(p.lfo,.02,2,d.lfo),dep:num(p.dep,0,1,d.dep),wave:['sine','triangle','square','organ'].includes(p.wave)?p.wave:'sine'};[['tone',0,1],['drift',0,1],['atk',0,8],['rel',0,8]].forEach(([k,a,b])=>{const v=num(p[k],a,b,0);if(v>0)o.p[k]=v})}
 if(Array.isArray(m.hist)){o.hist=m.hist.slice(0,3).map(h=>{const t=h&&nMat({k:m.k,p:h.p,bars:h.bars,name:'x'});return t?{t:+h.t||0,p:t.p,bars:t.bars,...(nFx(h.fx)?{fx:nFx(h.fx)}:{})}:null}).filter(Boolean);if(!o.hist.length)delete o.hist}{const ff=nFx(m.fx);if(ff)o.fx=ff;else delete o.fx}return o}catch(e){return null}}
-function normState(s){const notes=[];let drop=0;if(!s||typeof s!=='object')throw new Error('JSONの形式が正しくありません');if(s.fmt&&s.fmt!=='sound-studio-m0')throw new Error('SOUND STUDIOのJSONではありません(fmt='+String(s.fmt).slice(0,30)+')');if(Number(s.v)>3)notes.push('新しい版(v'+s.v+')のため、読み取れない項目は無視しました。');
+function normState(s){const notes=[];let drop=0;if(!s||typeof s!=='object')throw new Error('JSONの形式が正しくありません');if(s.fmt&&s.fmt!=='sound-studio-m0')throw new Error('SOUND STUDIOのJSONではありません(fmt='+String(s.fmt).slice(0,30)+')');if(Number(s.v)>4)notes.push('新しい版(v'+s.v+')のため、読み取れない項目は無視しました。');
 const ms=Array.isArray(s.MAT)?s.MAT:Array.isArray(s.materials)?s.materials:null;if(!ms)throw new Error('素材のデータが見つかりません');
 const ids=new Set(),M=[];let mx=0;ms.forEach(x=>{const o=nMat(x);if(!o){notes.push('壊れた素材を1件、読み飛ばしました。');return}let id=Number.isInteger(o.id)&&o.id>0&&!ids.has(o.id)?o.id:0;if(!id){notes.push('素材の番号を振り直したため、その素材の配置は外れます。');id=1+Math.max(0,mx,...ids)}ids.add(id);mx=Math.max(mx,id);o.id=id;M.push(o)});
 const raw=Array.isArray(s.SONGS)?s.SONGS:Array.isArray(s.songs)?s.songs:(s.TL||s.timeline)?[{id:1,name:'曲1',TL:s.TL||s.timeline}]:[];
@@ -484,6 +488,9 @@ function ask(t,fn){$('#mconf').hidden=true;PEND=null;if(!t){fn();return}PEND=fn;
 $('#mcok').onclick=()=>{const f=PEND;PEND=null;$('#mconf').hidden=true;if(f)f()};
 $('#mcno').onclick=()=>{PEND=null;$('#mconf').hidden=true};
 function rStrip(){const e=$('#mstrip');let h='';for(let b=0;b<ME.bars;b++){let v='<svg viewBox="0 0 64 28" width="64" height="28" aria-hidden="true">';for(let i=0;i<SPB;i++){const x=b*SPB+i;ME.n[x].forEach(d=>{const L=ME.ln[x][d]||1;v+='<rect x="'+i*4+'" y="'+(24-d*3)+'" width="'+Math.max(2,Math.min(L,SPB-i)*4-1)+'" height="3" rx="1"/>'})}h+='<button class="sb'+(b===MP?' on':'')+'" data-b="'+b+'"><i>'+(b+1)+(ME.br[b]!=null?' <em>'+BRN[ME.br[b]]+'</em>':'')+'</i>'+v+'</svg></button>'}e.innerHTML=h+'<span class="ub">'+(MP+1)+'小節目を編集中(全'+ME.bars+'小節)</span>';$('#mbr').value=ME.br[MP]==null?'':ME.br[MP];if(typeof rClip==='function')rClip()}
+$('#mroot').onchange=e=>{hs('m');ME.root=(+e.target.value)+12*rOc(ME.root);sv();drawM()};
+const octStep=k=>{const o=rOc(ME.root)+k;if(o<-2||o>2)return msg('オクターブは−2〜+2までです。これ以上は動かせません。');hs('m');ME.root=rPc(ME.root)+12*o;sv();drawM()};
+$("#mocd").onclick=()=>octStep(-1);$("#mocu").onclick=()=>octStep(1);$('#moc0').onclick=()=>{if(rOc(ME.root)===0)return msg('オクターブはすでに0です。');hs('m');ME.root=rPc(ME.root);sv();drawM()};
 $('#mbr').onchange=e=>{hs('m');ME.br[MP]=e.target.value===''?null:+e.target.value;rStrip();sv()};
 $('#mstrip').onclick=e=>{const b=e.target.closest('.sb');if(!b)return;$('#mconf').hidden=true;PEND=null;MP=+b.dataset.b;drawM()};
 function rTg(){$$('#mtg button').forEach(b=>b.classList.toggle('on',b.dataset.t===TGT))}
@@ -533,7 +540,7 @@ const r=await oc.startRendering(),n=+$('#xloop').value,ch=[0,1].map(i=>{const sr
 const lp=limitPk(ch);return{u:wav({length:N*n,sampleRate:sr,getChannelData:i=>ch[i]}),pk:lp.pk,g:lp.g}}
 const fail=e=>msg(e&&e.code==='declined'?'保存をやめました。':'保存できませんでした。('+((e&&(e.name||e.message))||'原因不明')+')');
 $('#xw').onclick=async()=>{if(!TL.clips.length)return msg('構成にまだ何も置かれていません。');msg('書き出し中…');try{const r=await render();await(DL?dlBlob('sound-studio-mix.zip',zip('sound-studio-mix.wav',r.u)):dlBlob('sound-studio-mix.wav',new Blob([r.u],{type:'audio/wav'})));msg('保存しました。'+(DL?'ZIPを展開するとWAVが入っています。':'')+'末尾の余韻は頭に重ねてあります。'+(r.g<1?'ピークが大きかったため、全体を約'+Math.round(-20*Math.log10(r.g))+' dB下げて書き出しました。':''))}catch(e){fail(e)}};
-function matPack(sc){const sg=cs(),ids=sc==='all'?MAT.map(m=>m.id):((sg&&sg.mats)||[]),ms=MAT.filter(m=>ids.includes(m.id)).map(m=>{const c=JSON.parse(JSON.stringify(m));delete c.hist;return c});return{fmt:'sound-studio-m0',v:(ms.some(x=>x.ts)?3:2),kind:'materials',saved:new Date().toISOString(),materials:ms,songs:[],CUR:0,uid,suid,cuid,draft:null,drafts:{}}}
+function matPack(sc){const sg=cs(),ids=sc==='all'?MAT.map(m=>m.id):((sg&&sg.mats)||[]),ms=MAT.filter(m=>ids.includes(m.id)).map(m=>{const c=JSON.parse(JSON.stringify(m));delete c.hist;return c});return{fmt:'sound-studio-m0',v:(V4(ms)?4:(ms.some(x=>x.ts)?3:2)),kind:'materials',saved:new Date().toISOString(),materials:ms,songs:[],CUR:0,uid,suid,cuid,draft:null,drafts:{}}}
 function matFile(){const sc=$('#xms').value,pk=matPack(sc);if(!pk.materials.length){msg('書き出す素材がありません。');return null}const sg=cs(),nm=sc==='all'?'all':'song'+(sg?sg.id:0),dt=new Date().toISOString().slice(0,10);return{name:'sound-studio-materials-'+nm+'-'+dt+'.json',text:JSON.stringify(pk,null,1),n:pk.materials.length}}
 $('#xm').onclick=async()=>{try{const f=matFile();if(!f)return;await dlBlob(f.name,f.text,'application/json');msg('素材'+f.n+'件を書き出しました。読み込むと、いまの曲に素材だけ追加されます。')}catch(e){fail(e)}};
 $('#xj').onclick=async()=>{try{await dlBlob('sound-studio-project.json',JSON.stringify(snapAll(),null,1),'application/json');msg('保存しました。全曲・素材・曲ごとの設定・下書きが入っています。')}catch(e){fail(e)}};
