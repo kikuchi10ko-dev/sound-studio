@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<title>SOUND STUDIO M0 試作 R2.11</title>
+<title>SOUND STUDIO M0 試作 R2.12</title>
 <meta name="claude:search" content="演劇・ゲーム用の音楽や音響を、音楽理論なしで作るブラウザ上の試作ソフト。リズムの格子入力、旋律の半自動生成、持続音とうなりの合成、素材の重ね合わせとWAV書き出しができる。ダークテーマの小さな音響制作ツール。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#101319"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
@@ -80,7 +80,7 @@ button.arm{border-color:var(--wr);color:var(--wr)}
 #amode,#mtg{display:inline-flex;gap:4px}
 .sb{display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:3px 8px}
 .sb i{font-style:normal;font-size:11px;color:var(--dm)}.sb em{font-style:normal;color:var(--ac);font-weight:bold}.sb svg rect{fill:var(--ac)}
-.sb.on{border-width:2px;background:#1c2a3a}
+.sb.on{border-width:2px;background:#1c2a3a}.sb.rg{background:#2a3b1c;border-color:#9bd05a}#mrg.on{border-color:#9bd05a;color:#9bd05a}
 #mtg button.on[data-t="a"]{border-color:var(--wr);color:var(--wr)}
 #mconf,#sconf,#oconf{padding:6px 10px;border:1px solid var(--wr);border-radius:4px;color:var(--wr)}
 .bw{font-size:12px;color:var(--ac);border:1px solid var(--ln);border-radius:10px;padding:0 8px}
@@ -101,7 +101,7 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header>
-<h1>SOUND STUDIO<small>M0 試作 R2.11</small></h1><span id="svs" class="ub"></span>
+<h1>SOUND STUDIO<small>M0 試作 R2.12</small></h1><span id="svs" class="ub"></span>
 <div class="ctl">
 <label>テンポ <input id="bpm" type="range" min="50" max="160" value="90"><output id="bpmv">90</output></label>
 <label title="試聴用の出力音量です。曲ごとの設定には含まれません">音量 <input id="vol" type="range" min="0" max="100" value="40"><output id="volv"></output></label>
@@ -130,10 +130,11 @@ details.od{margin:6px 0;border-top:1px solid var(--ln);padding-top:4px}details.o
 <label>小節数 <select id="mbars"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
 <label>音数 <input type="range" data-m="dens" min="10" max="100" value="55"></label>
 </div>
-<div class="bar"><button id="pm">試聴</button><button id="mundo">戻す</button><button id="mredo">やり直す</button><button id="mgen">生成</button><button id="mclb">この小節を消す</button><button id="mclr">全消去</button><button id="msv">素材として保存</button><button id="mov" hidden></button><button id="mox" hidden>上書きを取り消す</button><select id="mdrf" aria-label="退避した下書きを戻す"></select></div>
+<div class="bar"><button id="pm">試聴</button><button id="mundo">戻す</button><button id="mredo">やり直す</button><button id="mgen">生成</button><button id="mclb">選んだ小節を消す</button><button id="mclr">全消去</button><button id="msv">素材として保存</button><button id="mov" hidden></button><button id="mox" hidden>上書きを取り消す</button><select id="mdrf" aria-label="退避した下書きを戻す"></select></div>
 <div class="bar" id="mstrip"></div>
 <div class="bar"><label>この小節の基音 <select id="mbr"><option value="">素材と同じ</option><option value="0">C</option><option value="1">C♯(D♭)</option><option value="2">D</option><option value="3">D♯(E♭)</option><option value="4">E</option><option value="5">F</option><option value="6">F♯(G♭)</option><option value="7">G</option><option value="8">G♯(A♭)</option><option value="9">A</option><option value="10">A♯(B♭)</option><option value="11">B</option></select></label></div>
-<div class="bar"><span class="ub">コピー:</span><button id="mcp">この小節をコピー</button><span class="ub" id="mcl">コピーした小節はありません</span></div>
+<div class="bar"><button id="mrg" aria-pressed="false">範囲選択: 切</button><span class="ub" id="mrgt">1小節だけ選んでいます(パソコンでは Shift+クリックでも範囲を選べます)</span></div>
+<div class="bar"><span class="ub">コピー:</span><button id="mcp">コピー</button><span class="ub" id="mcl">コピーした小節はありません</span></div>
 <div class="bar"><button id="mps0">貼り付け</button><span class="ub" id="mpt"></span></div>
 <div class="bar" id="mconf" hidden><span id="mcmsg"></span><button id="mcok">上書き</button><button id="mcno">やめる</button></div>
 <div class="bar"><span class="ub">移調(音の高さをそのまま動かす):</span><button id="mtsu">半音↑</button><button id="mtsd">半音↓</button><button id="mtou">1オクターブ↑</button><button id="mtod">1オクターブ↓</button><button id="mtrs">移調を戻す</button><output id="mbsv"></output></div>
@@ -294,7 +295,7 @@ function drawM(){rRoot();const sh0=sh(ME,MP*SPB),rp=rPc(ME.root+sh0);let h='';fo
 $('#gm').onclick=e=>{const t=e.target;if(t.dataset.n!=null){init();note(C,MG,C.currentTime,hz(+t.dataset.n,ME,0,sh(ME,MP*SPB)),LEN[ME.len]*sd(),ME.wave);return}if(t.dataset.d==null)return;if(mvd){mvd=false;return}hs('m');const i=+t.dataset.x,d=+t.dataset.d,a=ME.n[i],k=ME.lock[i],am=e.shiftKey?1:e.altKey?-1:AM;if(am){if(a.includes(d)){if(ME.ac[i][d]===am)delete ME.ac[i][d];else ME.ac[i][d]=am}else{a.push(d);k.push(d);ME.ac[i][d]=am}init();note(C,MG,C.currentTime,hz(d,ME,ME.ac[i][d]||0,sh(ME,i)),LEN[ME.len]*sd(),ME.wave);drawM();return}if(a.includes(d)){if(k.includes(d))ME.lock[i]=k.filter(x=>x!==d);else{ME.n[i]=a.filter(x=>x!==d);delete ME.ln[i][d];delete ME.ac[i][d]}}else{a.push(d);k.push(d);init();note(C,MG,C.currentTime,hz(d,ME,0,sh(ME,i)),LEN[ME.len]*sd(),ME.wave)}drawM()};
 $$('[data-m]').forEach(el=>el.oninput=()=>{ME[el.dataset.m]=isNaN(el.value)?el.value:+el.value;sv()});
 $('#mgen').onclick=()=>{hs('m');let p=ME.lock.find(x=>x.length)?.[0]??2;for(let i=0;i<SPB*ME.bars;i++){ME.n[i]=ME.n[i].filter(d=>ME.lock[i].includes(d));for(const k in ME.ln[i])if(!ME.n[i].includes(+k))delete ME.ln[i][k];for(const k in ME.ac[i])if(!ME.n[i].includes(+k))delete ME.ac[i][k];if(ME.lock[i].length){p=ME.lock[i][ME.lock[i].length-1];continue}if(Math.random()*100<ME.dens){p=Math.max(0,Math.min(7,p+[-2,-1,-1,0,1,1,2][Math.random()*7|0]));ME.n[i]=[p]}}drawM()};
-$('#mclb').onclick=()=>{hs('m');for(let x=MP*SPB;x<MP*SPB+SPB;x++){ME.n[x]=[];ME.lock[x]=[];ME.ln[x]={};ME.ac[x]={}}ME.bs[MP]=0;drawM();msg((MP+1)+'小節目を消しました。他の小節はそのままです。')};
+$('#mclb').onclick=()=>{const rb=rbars();hs('m');rb.forEach(B=>{for(let x=B*SPB;x<B*SPB+SPB;x++){ME.n[x]=[];ME.lock[x]=[];ME.ln[x]={};ME.ac[x]={}}ME.bs[B]=0});drawM();msg(rb.length>1?(rb[0]+1)+'〜'+(rb[rb.length-1]+1)+'小節目を消しました。他の小節はそのままです。':(MP+1)+'小節目を消しました。他の小節はそのままです。')};
 $('#mclr').onclick=()=>{hs('m');ME.ln=ME.ln.map(()=>({}));ME.ac=ME.ac.map(()=>({}));ME.n=ME.n.map(()=>[]);ME.lock=ME.lock.map(()=>[]);ME.bs=[0,0,0,0];drawM()};
 let TGT='b',PEND=null,AM=0,CT='r',GD=null,mvd=false,LR=null,TS=0,RGd=null;
 const HX={r:{s:[],u:[]},m:{s:[],u:[]}};
@@ -343,7 +344,7 @@ $('#ts').onchange=e=>{setMeter(+e.target.value,true);cs().cfg=curCfg();persist()
 const getDraft=()=>({r:R,rb:RB,me:ME,dr:DR,...TSX()});
 const V4=ms=>ms.some(x=>x.k==='m'&&x.p&&(x.p.root>11||(x.p.bs&&x.p.bs.some(v=>v))));
 function snapAll(){const c=cs();if(c)c.cfg=curCfg();return{fmt:'sound-studio-m0',v:(V4(MAT)?4:(MAT.some(x=>x.ts)||SONGS.some(x=>x.cfg&&x.cfg.ts)?3:2)),saved:new Date().toISOString(),materials:MAT,songs:SONGS,CUR,uid,suid,cuid,draft:getDraft(),drafts:DRF}}
-function svst(){const e=$('#svs');if(!e)return;e.textContent=SVOK?'R2.11 自動保存 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'自動保存できていません';e.classList.toggle('bad',!SVOK)}
+function svst(){const e=$('#svs');if(!e)return;e.textContent=SVOK?'R2.12 自動保存 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'自動保存できていません';e.classList.toggle('bad',!SVOK)}
 function persist(){try{localStorage.setItem(SK,JSON.stringify(snapAll()));SVOK=true;svst()}catch(e){const was=SVOK;SVOK=false;svst();if(was)msg('自動保存に失敗しました。保存領域が使えない、またはいっぱいの可能性があります。「プロジェクトをJSON保存」で書き出してください。')}}
 function sv(){clearTimeout(dtm);dtm=setTimeout(persist,700)}
 function applyCfg(c,clear){c=c||curCfg();setMeter(c.ts===12?12:16,clear);$('#bpm').value=c.bpm;$('#bpmv').textContent=c.bpm;HU=c.HU;SW=c.SW;FXL=c.FXL;FXR=c.FXR;$('#hu').value=HU;$('#sw').value=SW;$('#fl').value=FXL;$('#fr').value=Math.round(FXR*100);if(FX&&C){FX.lp.frequency.setTargetAtTime(FXL,C.currentTime,.03);FX.w.gain.setTargetAtTime(FXR,C.currentTime,.03)}rTs()}
@@ -488,7 +489,7 @@ const fit=b=>{const mn=Math.min(...b.map(o=>o.d)),mx=Math.max(...b.map(o=>o.d)),
 function ask(t,fn){$('#mconf').hidden=true;PEND=null;if(!t){fn();return}PEND=fn;$('#mcmsg').textContent=t;$('#mconf').hidden=false}
 $('#mcok').onclick=()=>{const f=PEND;PEND=null;$('#mconf').hidden=true;if(f)f()};
 $('#mcno').onclick=()=>{PEND=null;$('#mconf').hidden=true};
-function rStrip(){const e=$('#mstrip');let h='';for(let b=0;b<ME.bars;b++){let v='<svg viewBox="0 0 64 28" width="64" height="28" aria-hidden="true">';for(let i=0;i<SPB;i++){const x=b*SPB+i;ME.n[x].forEach(d=>{const L=ME.ln[x][d]||1;v+='<rect x="'+i*4+'" y="'+(24-d*3)+'" width="'+Math.max(2,Math.min(L,SPB-i)*4-1)+'" height="3" rx="1"/>'})}h+='<button class="sb'+(b===MP?' on':'')+'" data-b="'+b+'"><i>'+(b+1)+(ME.bs[b]?' <em>'+(ME.bs[b]>0?'+':'')+ME.bs[b]+'</em>':'')+'</i>'+v+'</svg></button>'}e.innerHTML=h+'<span class="ub">'+(MP+1)+'小節目を編集中(全'+ME.bars+'小節)</span>';rBs();if(typeof rClip==='function')rClip()}
+function rStrip(){const e=$('#mstrip');let h='';for(let b=0;b<ME.bars;b++){let v='<svg viewBox="0 0 64 28" width="64" height="28" aria-hidden="true">';for(let i=0;i<SPB;i++){const x=b*SPB+i;ME.n[x].forEach(d=>{const L=ME.ln[x][d]||1;v+='<rect x="'+i*4+'" y="'+(24-d*3)+'" width="'+Math.max(2,Math.min(L,SPB-i)*4-1)+'" height="3" rx="1"/>'})}h+='<button class="sb'+(b===MP?' on':'')+'" data-b="'+b+'"><i>'+(b+1)+(ME.bs[b]?' <em>'+(ME.bs[b]>0?'+':'')+ME.bs[b]+'</em>':'')+'</i>'+v+'</svg></button>'}e.innerHTML=h+'<span class="ub">'+(MP+1)+'小節目を編集中(全'+ME.bars+'小節)</span>';rBs();rRg();if(typeof rClip==='function')rClip()}
 $('#mroot').onchange=e=>{hs('m');ME.root=(+e.target.value)+12*rOc(ME.root);sv();drawM()};
 const octStep=k=>{const o=rOc(ME.root)+k;if(o<-2||o>2)return msg('オクターブは−2〜+2までです。これ以上は動かせません。');hs('m');ME.root=rPc(ME.root)+12*o;sv();drawM()};
 $("#mocd").onclick=()=>octStep(-1);$("#mocu").onclick=()=>octStep(1);$('#moc0').onclick=()=>{if(rOc(ME.root)===0)return msg('オクターブはすでに0です。');hs('m');ME.root=rPc(ME.root);sv();drawM()};
@@ -496,24 +497,28 @@ const BMIN=-24,BMAX=35,fin=(r,b)=>r+b>=BMIN&&r+b<=BMAX;
 function rBs(){const b=ME.bs[MP]||0;$('#mbr').value=b?String(rPc(ME.root+b)):'';$('#mbsv').textContent=(b>0?'+':'')+b+'半音'}
 function tpBars(bars,k,label){const bad=bars.filter(b=>!fin(ME.root,(ME.bs[b]||0)+k));if(bad.length){msg('音の高さの上限(または下限)に達するため、'+label+'はできません。小節'+bad.map(b=>b+1).join('・')+'で範囲を超えます。何も変更していません。');return false}hs('m');bars.forEach(b=>ME.bs[b]=(ME.bs[b]||0)+k);drawM();sv();return true}
 function tpWhole(k,label){const bad=[];for(let b=0;b<ME.bars;b++)if(!fin(ME.root+k,ME.bs[b]||0))bad.push(b+1);if(bad.length){msg('音の高さの上限(または下限)に達するため、'+label+'はできません。何も変更していません。');return false}hs('m');ME.root+=k;drawM();sv();return true}
-function tp(k,label){if(TGT==='a'){if(tpWhole(k,label)){TGT='b';rTg()}}else tpBars([MP],k,label)}
-$('#mbr').onchange=e=>{const v=e.target.value;hs('m');if(v==='')ME.bs[MP]=0;else{const pc0=rPc(ME.root),t=pc0+ME.bs[MP]*0,pc=+v,cur=pc0+(ME.bs[MP]||0),oct=Math.floor(cur/12);let nb=pc+12*oct-pc0;if(!fin(ME.root,nb)){const alt=[nb-12,nb+12].find(x=>fin(ME.root,x));if(alt===undefined){msg('その基音にすると範囲を超えます。変更していません。');rBs();return}nb=alt}ME.bs[MP]=nb}drawM();sv()};
+function tp(k,label){if(TGT==='a'){if(tpWhole(k,label)){TGT='b';rTg()}}else tpBars(rbars(),k,label)}
+$('#mbr').onchange=e=>{const v=e.target.value,rb=rbars(),nbv={};if(v!==''){const pc0=rPc(ME.root),pc=+v;for(const b of rb){const cur=pc0+(ME.bs[b]||0),oct=Math.floor(cur/12);let nb=pc+12*oct-pc0;if(!fin(ME.root,nb)){const alt=[nb-12,nb+12].find(x=>fin(ME.root,x));if(alt===undefined){msg('その基音にすると範囲を超える小節があります。何も変更していません。');rBs();return}nb=alt}nbv[b]=nb}}hs('m');rb.forEach(b=>ME.bs[b]=v===''?0:nbv[b]);drawM();sv()};
 $('#mtsu').onclick=()=>tp(1,'半音上げ');$('#mtsd').onclick=()=>tp(-1,'半音下げ');$('#mtou').onclick=()=>tp(12,'1オクターブ上げ');$('#mtod').onclick=()=>tp(-12,'1オクターブ下げ');
-$('#mtrs').onclick=()=>{if(TGT==='a'){if(!ME.bs.some((v,i)=>i<ME.bars&&v))return msg('小節ごとの移調はありません。');hs('m');ME.bs=[0,0,0,0];TGT='b';rTg();drawM();sv();return}if(!ME.bs[MP])return msg('この小節に移調はありません。');hs('m');ME.bs[MP]=0;drawM();sv()};
-$('#mstrip').onclick=e=>{const b=e.target.closest('.sb');if(!b)return;$('#mconf').hidden=true;PEND=null;MP=+b.dataset.b;drawM()};
+$('#mtrs').onclick=()=>{if(TGT==='a'){if(!ME.bs.some((v,i)=>i<ME.bars&&v))return msg('小節ごとの移調はありません。');hs('m');ME.bs=[0,0,0,0];TGT='b';rTg();drawM();sv();return}const rb=rbars();if(!rb.some(b=>ME.bs[b]))return msg(rb.length>1?'選択した小節に移調はありません。':'この小節に移調はありません。');hs('m');rb.forEach(b=>ME.bs[b]=0);drawM();sv()};
+let RG=null,RGM=false,RGA=null;
+const rng=()=>RG&&RG[1]<ME.bars?RG:[MP,MP],rbars=()=>{const[a,b]=rng(),r=[];for(let i=a;i<=b;i++)r.push(i);return r};
+function rRg(){if(RG&&RG[1]>=ME.bars)RG=null;const m=$('#mrg');m.textContent='範囲選択: '+(RGM?'入':'切');m.classList.toggle('on',RGM);m.setAttribute('aria-pressed',RGM);const[a,b]=rng();$('#mrgt').textContent=RGA!=null?'終わりの小節を押してください':a===b?'1小節だけ選んでいます(パソコンでは Shift+クリックでも範囲を選べます)':'選択範囲: '+(a+1)+'〜'+(b+1)+'小節目('+(b-a+1)+'小節)';$$('#mstrip .sb').forEach(x=>x.classList.toggle('rg',a!==b&&+x.dataset.b>=a&&+x.dataset.b<=b))}
+$('#mrg').onclick=()=>{RGM=!RGM;RGA=null;if(!RGM)RG=null;rRg();msg(RGM?'範囲選択を入にしました。始めの小節、終わりの小節の順に押してください。':'範囲選択を切にしました。')};
+$('#mstrip').onclick=e=>{const b=e.target.closest('.sb');if(!b)return;$('#mconf').hidden=true;PEND=null;const k=+b.dataset.b;if(e.shiftKey){RG=[Math.min(MP,k),Math.max(MP,k)];MP=RG[0];RGA=null}else if(RGM){if(RGA==null){RGA=k;RG=[k,k];MP=k}else{RG=[Math.min(RGA,k),Math.max(RGA,k)];MP=RG[0];RGA=null}}else{MP=k;RG=null}drawM()};
 function rTg(){$$('#mtg button').forEach(b=>b.classList.toggle('on',b.dataset.t===TGT))}
 $('#mtg').onclick=e=>{const v=e.target.dataset.t;if(v==null)return;TGT=v;rTg()};
 function bar(b){const a=[];for(let i=0;i<SPB;i++){const x=b*SPB+i;ME.n[x].forEach(d=>a.push({x:i,d,L:ME.ln[x][d]||0,a:ME.ac[x][d]||0,k:ME.lock[x].includes(d)}))}return a}
 function setBar(b,a){for(let i=0;i<SPB;i++){const x=b*SPB+i;ME.n[x]=[];ME.ln[x]={};ME.ac[x]={};ME.lock[x]=[]}a.forEach(o=>{const x=b*SPB+o.x;if(!ME.n[x].includes(o.d))ME.n[x].push(o.d);if(o.L>1)ME.ln[x][o.d]=o.L;if(o.a)ME.ac[x][o.d]=o.a;if(o.k)ME.lock[x].push(o.d)})}
-function xfb(fn){const res=[];for(let b=MP;b<=MP;b++){const a=bar(b);if(!a.length)return msg('この小節に音がありません。');const r=fn(a);if(!r)return;res.push([b,r])}hs('m');res.forEach(([b,r])=>setBar(b,r));drawM()}
+function xfb(fn,rv){const rb=rbars(),a0=rb[0],T=rb.length*SPB,arr=[];rb.forEach((b,k)=>bar(b).forEach(o=>arr.push({...o,x:o.x+k*SPB})));if(!arr.length)return msg(rb.length>1?'選択した小節に音がありません。':'この小節に音がありません。');const r=fn(arr);if(!r)return;hs('m');rb.forEach(b=>setBar(b,[]));r.forEach(o=>{const k=Math.min(rb.length-1,Math.floor(o.x/SPB)),b=rb[k],x=b*SPB+(o.x-k*SPB);if(!ME.n[x].includes(o.d))ME.n[x].push(o.d);if(o.L>1)ME.ln[x][o.d]=o.L;if(o.a)ME.ac[x][o.d]=o.a;if(o.k)ME.lock[x].push(o.d)});if(rv&&rb.length>1){const q=rb.map(b=>ME.bs[b]||0).reverse();rb.forEach((b,k)=>ME.bs[b]=q[k])}drawM()}
 const FN={flip:a=>{const f=a.reduce((p,q)=>q.x<p.x?q:p).d;return fit(a.map(o=>({...o,d:2*f-o.d,a:-(o.a||0)})))},up:a=>{if(a.some(o=>o.d>=7)){msg('これ以上、上に移せません。');return null}return a.map(o=>({...o,d:o.d+1}))},dn:a=>{if(a.some(o=>o.d<=0)){msg('これ以上、下に移せません。');return null}return a.map(o=>({...o,d:o.d-1}))},rev:T=>a=>a.map(o=>({...o,x:Math.max(0,T-o.x-Math.max(o.L,1))}))};
-function run(f,rv){$('#mconf').hidden=true;PEND=null;const whole=TGT==='a',fn=rv?f(whole?SPB*ME.bars:SPB):f;if(whole)xf(fn);else xfb(fn);if(whole){if(rv){const n=ME.bars,a=ME.bs.slice(0,n).reverse();for(let i=0;i<n;i++)ME.bs[i]=a[i];drawM()}TGT='b';rTg()}}
+function run(f,rv){$('#mconf').hidden=true;PEND=null;const whole=TGT==='a',fn=rv?f(whole?SPB*ME.bars:SPB*rbars().length):f;if(whole)xf(fn);else xfb(fn,rv);if(whole){if(rv){const n=ME.bars,a=ME.bs.slice(0,n).reverse();for(let i=0;i<n;i++)ME.bs[i]=a[i];drawM()}TGT='b';rTg()}}
 $('#mflip').onclick=()=>run(FN.flip);$('#mup').onclick=()=>run(FN.up);$('#mdn').onclick=()=>run(FN.dn);$('#mrev').onclick=()=>run(FN.rev,1);
 var CLIP=null;
 const TSN=n=>n===12?'3/4':'4/4';
-function rClip(){const has=!!CLIP,bad=has&&CLIP.ts!==SPB;$('#mcl').textContent=has?'コピー中: '+CLIP.from+'小節目('+CLIP.a.length+'音、'+TSN(CLIP.ts)+')'+(bad?' ※この曲は'+TSN(SPB)+'のため貼り付けできません':''):'コピーした小節はありません';$('#mps0').disabled=!has||bad;$('#mpt').textContent=has?'貼り付け先: '+(MP+1)+'小節目':''}
-$('#mcp').onclick=()=>{$('#mconf').hidden=true;PEND=null;const a=bar(MP);if(!a.length)return msg('この小節に音がありません。');CLIP={a:cp(a),from:MP+1,bs:ME.bs[MP]||0,ts:SPB};rClip();msg((MP+1)+'小節目をコピーしました。貼り付けたい小節を選んで、形式を押してください。')};
-function ps(){$('#mconf').hidden=true;PEND=null;if(!CLIP)return msg('先に「この小節をコピー」を押してください。');if(CLIP.ts!==SPB)return msg('コピーした小節は'+TSN(CLIP.ts)+'です。いまの曲は'+TSN(SPB)+'のため、貼り付けできません。拍子の同じ曲でコピーし直してください。');const a=cp(CLIP.a),dst=MP,go=()=>{hs('m');setBar(dst,a);ME.bs[dst]=CLIP.bs||0;drawM();msg(CLIP.from+'小節目を'+(dst+1)+'小節目に貼り付けました。音程を変えたいときは「移調」を使います。')};ask(bar(dst).length?(dst+1)+'小節目に音があります。上書きしますか?':'',go)}
+function rClip(){const has=!!CLIP,bad=has&&CLIP.ts!==SPB;$('#mcl').textContent=has?'コピー中: '+CLIP.from+(CLIP.n>1?'〜'+(CLIP.from+CLIP.n-1):'')+'小節目('+CLIP.bars.reduce((t,a)=>t+a.length,0)+'音、'+TSN(CLIP.ts)+')'+(bad?' ※この曲は'+TSN(SPB)+'のため貼り付けできません':''):'コピーした小節はありません';$('#mps0').disabled=!has||bad;$('#mpt').textContent=has?'貼り付け先: '+(rng()[0]+1)+'小節目から'+(CLIP.n>1?CLIP.n+'小節':''):''}
+$('#mcp').onclick=()=>{$('#mconf').hidden=true;PEND=null;const rb=rbars(),bars=rb.map(b=>bar(b));if(!bars.some(a=>a.length))return msg(rb.length>1?'選択した小節に音がありません。':'この小節に音がありません。');CLIP={bars:cp(bars),bs:rb.map(b=>ME.bs[b]||0),from:rb[0]+1,n:rb.length,ts:SPB};rClip();msg((rb.length>1?rb[0]+1+'〜'+(rb[rb.length-1]+1)+'小節目('+rb.length+'小節)':(MP+1)+'小節目')+'をコピーしました。貼り付けたい先頭の小節を選んで、貼り付けを押してください。')};
+function ps(){$('#mconf').hidden=true;PEND=null;if(!CLIP)return msg('先に「コピー」を押してください。');if(CLIP.ts!==SPB)return msg('コピーした小節は'+TSN(CLIP.ts)+'です。いまの曲は'+TSN(SPB)+'のため、貼り付けできません。拍子の同じ曲でコピーし直してください。');const dst=rng()[0],n=CLIP.n;if(dst+n>ME.bars)return msg('貼り付け先が足りません。'+(dst+1)+'小節目から'+n+'小節ぶん貼ると、素材の長さ(全'+ME.bars+'小節)を超えます。何も貼り付けていません。小節数を増やすか、貼り付け位置を前にしてください。');const over=[];for(let k=0;k<n;k++)if(bar(dst+k).length)over.push(dst+k+1);const go=()=>{hs('m');for(let k=0;k<n;k++){setBar(dst+k,cp(CLIP.bars[k]));ME.bs[dst+k]=CLIP.bs[k]||0}MP=dst;RG=n>1?[dst,dst+n-1]:null;drawM();msg(CLIP.from+(n>1?'〜'+(CLIP.from+n-1):'')+'小節目を'+(dst+1)+(n>1?'〜'+(dst+n):'')+'小節目に貼り付けました。移調も一緒にコピーしています。')};ask(over.length?over.join('・')+'小節目に音があります。上書きしますか?':'',go)}
 $('#mps0').onclick=()=>ps();
 $('#mfrh').onclick=()=>ask(nts().length?'いまの旋律を、リズムから作る旋律に置き換えますか?':'',()=>{const T=SPB*RB,xs=new Set();[0,3,4,9,10,7].forEach(r=>{for(let x=0;x<T;x++)if(R[r][x])xs.add(x)});if(xs.size<3)R.forEach(r=>{for(let x=0;x<T;x++)if(r[x])xs.add(x)});const o=[...xs].sort((a,b)=>a-b);if(o.length<2)return msg('リズムに打点が足りません。リズムタブで打点を置いてください。');hs('m');ME.bars=RB;$('#mbars').value=RB;MP=0;let p=[0,2,4][Math.random()*3|0]+1;setN(o.map((x,i)=>{p=Math.max(1,Math.min(6,p+[-2,-1,-1,0,1,1,2][Math.random()*7|0]));if(i===o.length-1)p=[0,2,4][Math.random()*3|0];const g=Math.min(SPB,(i<o.length-1?o[i+1]:T)-x);return{x,d:p,L:g>=4?g:0}}));msg('リズムの打点に音程を当てました。一音ずつ編集できます。')});
 /* 素材の上書き保存・一緒に鳴らす素材 */
